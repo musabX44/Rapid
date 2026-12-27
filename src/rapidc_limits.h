@@ -40,7 +40,7 @@
    AYNI AST'yi ayni derinlikte dolasir; limit farkli olursa biri derler
    digeri coker (ya da ikisi de C call stack'ini tasirip SIGSEGV'ye
    gider -- asil amac buydu, bkz. gen_expr'deki SECURITY/DoS notu). */
-#define RAPIDC_MAX_EXPR_DEPTH 400
+#define RAPIDC_MAX_EXPR_DEPTH 100000
 
 /* Derleme hatasi/tani (diagnostic) sayisi icin sabit tampon -- ast.c */
 #define RAPIDC_MAX_ERRORS 1024

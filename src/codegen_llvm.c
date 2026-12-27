@@ -27,24 +27,25 @@
    For variables that have their address taken (&x), we allocate them on the
    stack and access via load/store. */
 typedef struct {
-    char *names[MAX_LOCALS];
-    TypeKind types[MAX_LOCALS];
-    TypeKind elem_types[MAX_LOCALS]; /* M26: pointee type when types[i] == TYPE_PTR */
-    TypeKind elem_elem_types[MAX_LOCALS]; /* M32: pointee of the pointee, valid only when elem_types[i] == TYPE_PTR */
-    TypeKind elem_elem_elem_types[MAX_LOCALS]; /* T***: third pointee level */
-    char *elem_struct_names[MAX_LOCALS]; /* S* ise pointee struct adi (elem_types[i] == TYPE_STRUCT iken), yoksa NULL */
-    int array_len[MAX_LOCALS]; /* element count, for TYPE_INT_ARRAY locals */
-    int addr_taken[MAX_LOCALS]; /* 1 if &var is used somewhere */
+    char **names;
+    TypeKind *types;
+    TypeKind *elem_types; /* M26 */
+    TypeKind *elem_elem_types; /* M32 */
+    TypeKind *elem_elem_elem_types; /* T*** */
+    char **elem_struct_names;
+    int *array_len;
+    int *addr_taken;
     int has_addr_of; /* 1 if any &expr appears in this function */
     /* A1 (bellek modeli): liste yerel degiskeni bu noktada bize aitse 1.
        Sahiplik yalnizca bildirimde ve ayni blok derinligindeki atamada
        degisir; bu yuzden her program noktasinda yoldan bagimsizdir. */
-    int owned[MAX_LOCALS];
+    int *owned;
     /* A1: degiskenin bildirildigi blok derinligi (tasima icin kontrol). */
-    int decl_depth[MAX_LOCALS];
+    int *decl_depth;
     /* A2/D2: bu sahibin acik gorunum (view) sayisi. Gorunumu olan sahip tasinamaz. */
-    int views[MAX_LOCALS];
+    int *views;
     int count;
+    int cap;
 } LocalTable;
 
 /* Function signature info the codegen needs about *other* functions when
@@ -79,7 +80,8 @@ static int had_fmt_double; /* M25: whether we need the "%g\n" format string */
 static char *g_strings[MAX_STRINGS];
 static int g_string_count;
 
-static FuncInfo g_funcs[MAX_FUNCS];
+static FuncInfo **g_funcs = NULL;
+static int g_funcs_cap = 0;
 static int g_func_count;
 
 #define MAX_LOOP_DEPTH RAPIDC_MAX_LOOP_DEPTH
@@ -274,11 +276,20 @@ static int loop_depth_push_ok(void) {
 static void local_add(LocalTable *lt, char *name, TypeKind type, int array_len, TypeKind elem_type, TypeKind elem_elem_type, TypeKind elem_elem_elem_type) {
     /* LocalTable lives on gen_function()'s stack; an unchecked write past
        MAX_LOCALS is silent stack corruption, not just a wrong answer. */
-    if (lt->count >= MAX_LOCALS) {
-        if (!g_codegen_error)
-            fprintf(stderr, "rapidc: codegen: too many local variables in one function (limit %d)\n", MAX_LOCALS);
-        g_codegen_error = 1;
-        return;
+    if (lt->count >= lt->cap) {
+        int nc = lt->cap ? lt->cap*2 : 128;
+        lt->names = realloc(lt->names, nc*sizeof(char*));
+        lt->types = realloc(lt->types, nc*sizeof(TypeKind));
+        lt->elem_types = realloc(lt->elem_types, nc*sizeof(TypeKind));
+        lt->elem_elem_types = realloc(lt->elem_elem_types, nc*sizeof(TypeKind));
+        lt->elem_elem_elem_types = realloc(lt->elem_elem_elem_types, nc*sizeof(TypeKind));
+        lt->elem_struct_names = realloc(lt->elem_struct_names, nc*sizeof(char*));
+        lt->array_len = realloc(lt->array_len, nc*sizeof(int));
+        lt->addr_taken = realloc(lt->addr_taken, nc*sizeof(int));
+        lt->owned = realloc(lt->owned, nc*sizeof(int));
+        lt->decl_depth = realloc(lt->decl_depth, nc*sizeof(int));
+        lt->views = realloc(lt->views, nc*sizeof(int));
+        lt->cap = nc;
     }
     lt->types[lt->count] = type;
     lt->elem_types[lt->count] = elem_type; /* M26 */
@@ -312,7 +323,7 @@ static int string_intern(const char *s) {
 
 static FuncInfo *func_info_find(const char *name) {
     for (int i = 0; i < g_func_count; i++) {
-        if (strcmp(g_funcs[i].name, name) == 0) return &g_funcs[i];
+        if (strcmp(g_funcs[i]->name, name) == 0) return g_funcs[i];
     }
     return NULL;
 }
@@ -6304,7 +6315,9 @@ static int gen_stmt_inner(LocalTable *lt, Stmt *s) {
 
 static void gen_function(Function *f) {
     LocalTable lt;
+    memset(&lt, 0, sizeof(lt));
     lt.count = 0;
+    lt.cap = 0;
 
     /* M25: return/param QBE class must match the type (s/d for float/
        double, l for everything else — the historical default). */
@@ -6753,13 +6766,13 @@ int codegen_emit_llvm(Program *prog, const char *out_path) {
     g_glob_list = prog->globals;
 
     for (Function *f = prog->functions; f; f = f->next) {
-        if (g_func_count >= MAX_FUNCS) {
-            /* M36: semantic.c ayni siniri kontrol eder, ama iki sabit ayri tanimli;
-               biri digerinden geride kalirsa tasma yerine temiz hata versin. */
-            fprintf(stderr, "rapidc: too many functions (limit %d)\n", MAX_FUNCS);
-            exit(1);
+        if (g_func_count >= g_funcs_cap) {
+            int nc = g_funcs_cap ? g_funcs_cap*2 : 256;
+            g_funcs = realloc(g_funcs, nc*sizeof(FuncInfo*));
+            g_funcs_cap = nc;
         }
-        FuncInfo *fi = &g_funcs[g_func_count++];
+        g_funcs[g_func_count] = calloc(1, sizeof(FuncInfo));
+        FuncInfo *fi = g_funcs[g_func_count++];
         fi->name = f->name;
         fi->ret_type = f->ret_type;
         fi->ret_elem_type = f->ret_elem_type; /* M26 */
@@ -6773,11 +6786,13 @@ int codegen_emit_llvm(Program *prog, const char *out_path) {
         fi->inline_len = detect_inline_len_function(f);
     }
     for (Function *f = prog->lambdas; f; f = f->next) {
-        if (g_func_count >= MAX_FUNCS) {
-            fprintf(stderr, "rapidc: too many functions (limit %d)\n", MAX_FUNCS);
-            exit(1);
+        if (g_func_count >= g_funcs_cap) {
+            int nc = g_funcs_cap ? g_funcs_cap*2 : 256;
+            g_funcs = realloc(g_funcs, nc*sizeof(FuncInfo*));
+            g_funcs_cap = nc;
         }
-        FuncInfo *fi = &g_funcs[g_func_count++];
+        g_funcs[g_func_count] = calloc(1, sizeof(FuncInfo));
+        FuncInfo *fi = g_funcs[g_func_count++];
         fi->name = f->name;
         fi->ret_type = f->ret_type;
         fi->ret_elem_type = f->ret_elem_type;

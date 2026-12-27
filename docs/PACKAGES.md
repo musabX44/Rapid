@@ -2,7 +2,7 @@
 
 A **git-based** package manager **written in the Rapid language** in
 `tools/rapid/rapid.rapid`. Compiled binary: `tools/rapid/rapid` (Linux) or
-`tools/rapid/rapid.exe` (Windows). Command: `./rapid` (Linux) or `rapid.cmd`
+`tools/rapid/rapid.exe` (Windows). Command: `./rapid` (Linux) or `tools/rapid/rapid.exe` (Windows)
 (Windows). Build with: `make rapid` (Linux) or `make -f Makefile.win rapid`
 (Windows).
 

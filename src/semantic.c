@@ -60,7 +60,8 @@ typedef struct {
     int can_fail;         /* M43: `: !T` ile bildirilmis */
 } FuncSig;
 
-static FuncSig g_funcs[MAX_FUNCS];
+static FuncSig **g_funcs = NULL;
+static int g_funcs_cap = 0;
 static int g_func_count = 0;
 
 static int had_error = 0;
@@ -147,7 +148,7 @@ static int sem_collect_names(SymTable *st, const char **out, int max) {
         for (int i = 0; i < st->count && n < max; i++) out[n++] = st->names[i];
     }
     for (int i = 0; i < g_func_count && n < max; i++) {
-        out[n++] = g_funcs[i].base ? g_funcs[i].base : g_funcs[i].name;
+        out[n++] = g_funcs[i]->base ? g_funcs[i]->base : g_funcs[i]->name;
     }
     return n;
 }
@@ -435,7 +436,7 @@ static int null_fits_string(TypeKind target, const Expr *src) {
 
 static FuncSig *func_find(const char *name) {
     for (int i = 0; i < g_func_count; i++) {
-        if (strcmp(g_funcs[i].name, name) == 0) return &g_funcs[i];
+        if (strcmp(g_funcs[i]->name, name) == 0) return g_funcs[i];
     }
     return NULL;
 }
@@ -456,7 +457,7 @@ static FuncSig *func_find(const char *name) {
 static int overload_count(const char *name) {
     int n = 0;
     for (int i = 0; i < g_func_count; i++)
-        if (strcmp(g_funcs[i].base, name) == 0) n++;
+        if (strcmp(g_funcs[i]->base, name) == 0) n++;
     return n;
 }
 
@@ -1263,7 +1264,13 @@ static Function *clone_function(Function *t) {
 
 /* Pass 1'in tek fonksiyon icin yaptigini (imza kaydi) orneklere uygular. */
 static void register_instance_sig(Function *f) {
-    FuncSig *fs = &g_funcs[g_func_count];
+    if (g_func_count >= g_funcs_cap) {
+        int nc = g_funcs_cap ? g_funcs_cap*2 : 256;
+        g_funcs = realloc(g_funcs, nc*sizeof(FuncSig*));
+        g_funcs_cap = nc;
+    }
+    g_funcs[g_func_count] = calloc(1, sizeof(FuncSig));
+    FuncSig *fs = g_funcs[g_func_count];
     fs->name = f->name;
     fs->base = f->name;
     fs->is_extern = 0;
@@ -1476,7 +1483,7 @@ static void resolve_overload(SymTable *st, Expr *e) {
     }
     int best = -1, best_score = -1;
     for (int i = 0; i < g_func_count; i++) {
-        FuncSig *fs = &g_funcs[i];
+        FuncSig *fs = g_funcs[i];
         if (strcmp(fs->base, e->name) != 0) continue;
         if (fs->param_count != argc && !(fs->is_variadic && argc >= fs->param_count)) continue;
         int score = 0, ok = 1;
@@ -1524,7 +1531,7 @@ static void resolve_overload(SymTable *st, Expr *e) {
         }
         if (ok && score > best_score) { best = i; best_score = score; }
     }
-    if (best >= 0) e->name = g_funcs[best].name;
+    if (best >= 0) e->name = g_funcs[best]->name;
 }
 
 static TypeKind check_expr_inner(SymTable *st, Expr *e) {
@@ -3496,10 +3503,6 @@ int semantic_check(Program *prog) {
        regular function calls. */
     for (Function *f = prog->functions; f; f = f->next) {
         if (f->line > 0) { g_cur_line = f->line; g_cur_file = f->file; }
-        if (g_func_count >= MAX_FUNCS) {
-            sem_error("too many functions (milestone limit)", f->name);
-            continue;
-        }
         if (is_list_builtin(f->name) || is_sysprog_builtin(f->name)) {
             sem_error("cannot redefine builtin function", f->name);
             continue;
@@ -3507,7 +3510,13 @@ int semantic_check(Program *prog) {
         /* M41: imza dolduruldu ama kayit henuz yapilmadi (g_func_count artmadi):
            ayni adli onceki tanimlarla karsilastirip overload mu, redeclaration
            mu karar veriyoruz. */
-        FuncSig *fs = &g_funcs[g_func_count];
+        if (g_func_count >= g_funcs_cap) {
+            int nc = g_funcs_cap ? g_funcs_cap*2 : 256;
+            g_funcs = realloc(g_funcs, nc*sizeof(FuncSig*));
+            g_funcs_cap = nc;
+        }
+        g_funcs[g_func_count] = calloc(1, sizeof(FuncSig));
+        FuncSig *fs = g_funcs[g_func_count];
         fs->name = f->name;
         fs->base = f->name;
         fs->is_extern = f->is_extern;
@@ -3537,8 +3546,8 @@ int semantic_check(Program *prog) {
             if (existing > 0) {
                 int clash = f->is_extern;
                 for (int k = 0; k < g_func_count && !clash; k++) {
-                    if (strcmp(g_funcs[k].base, f->name) != 0) continue;
-                    if (g_funcs[k].is_extern || sig_params_equal(&g_funcs[k], fs)) clash = 1;
+                    if (strcmp(g_funcs[k]->base, f->name) != 0) continue;
+                    if (g_funcs[k]->is_extern || sig_params_equal(g_funcs[k], fs)) clash = 1;
                 }
                 if (clash) {
                     sem_error("redeclaration of function", f->name);
@@ -3627,7 +3636,7 @@ int semantic_check(Program *prog) {
             fnsig->ret_elem_elem_elem_type = inferred_elem_eee;
         }
     }
-    if (g_func_count > 0 && strcmp(g_funcs[0].name, "main") != 0) {
+    if (g_func_count > 0 && strcmp(g_funcs[0]->name, "main") != 0) {
         /* not an error by itself; main can be defined anywhere */
     }
     {

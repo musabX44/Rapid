@@ -120,7 +120,7 @@ runtime-freestanding.o: $(SRC)/runtime_freestanding.c
 # optimizasyon/satirlama programla birlestirilmis modulde clang -O2'de olur.
 runtime-llvm.ll: $(SRC)/runtime.c
 	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
-	sed -i "s/ captures(none)//g" $@
+	sed -i "s/ captures(none)//g; s/f0x/0x/g" $@
 
 runtime-freestanding-llvm.ll: $(SRC)/runtime_freestanding.c
 	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -o $@ $(SRC)/runtime_freestanding.c
