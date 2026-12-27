@@ -1,0 +1,51 @@
+// M66 uygulama testi: ham isaretciyle matris carpimi (alloc, pointer aritmetigi,
+// fonksiyona isaretci gecirme, dongude indeksleme, free).
+use "std/std.rapid";
+
+fn at(p: int*, cols: int, r: int, c: int): int {
+    return p[r * cols + c];
+}
+
+fn put(p: int*, cols: int, r: int, c: int, v: int): int {
+    p[r * cols + c] = v;
+    return v;
+}
+
+fn mat_sum(p: int*, cells: int): int {
+    var s: int = 0;
+    for (var i: int = 0; i < cells; i++) {
+        s = s + p[i];
+    }
+    return s;
+}
+
+fn main() {
+    var a: int* = alloc(6 * 8);
+    var b: int* = alloc(6 * 8);
+    var c: int* = alloc(4 * 8);
+    for (var i: int = 0; i < 6; i++) {
+        a[i] = i + 1;
+        b[i] = i + 7;
+    }
+    for (var i: int = 0; i < 4; i++) {
+        c[i] = 0;
+    }
+    for (var r: int = 0; r < 2; r++) {
+        for (var col: int = 0; col < 2; col++) {
+            var acc: int = 0;
+            for (var k: int = 0; k < 3; k++) {
+                acc = acc + at(a, 3, r, k) * at(b, 2, k, col);
+            }
+            put(c, 2, r, col, acc);
+        }
+    }
+    for (var r: int = 0; r < 2; r++) {
+        var row: int* = c + r * 2;
+        io::out(row[0]);
+        io::out(row[1]);
+    }
+    io::out(mat_sum(c, 4));
+    free(a);
+    free(b);
+    free(c);
+}

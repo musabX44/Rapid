@@ -1,0 +1,39 @@
+struct Point {
+    x: int;
+    y: int;
+}
+var origin: Point;
+var nums: list<int>;
+var bytes: list<byte>;
+var label: string = "ilk";
+
+fn moveTo(px: int, py: int) {
+    origin.x = px;
+    origin.y = py;
+    return;
+}
+
+fn addNum(n: int) {
+    push(nums, n);
+    return;
+}
+
+fn main() {
+    io::out(origin.x);
+    moveTo(3, 4);
+    io::out(origin.x + origin.y);
+    origin = Point{x: 10, y: 20};
+    io::out(origin.y);
+    addNum(5);
+    addNum(6);
+    addNum(7);
+    io::out(len(nums));
+    io::out(nums[1]);
+    nums = listCopy(nums);
+    io::out(nums[2]);
+    push(bytes, 65);
+    io::out(len(bytes));
+    label = "son";
+    io::out(label);
+    return;
+}

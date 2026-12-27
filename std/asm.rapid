@@ -1,0 +1,111 @@
+module asm global;
+
+// Hardware access primitives (inline ASM wrappers).
+// Compile C side: gcc -c ffi/asm.c -o ffi/asm.o -maes -msha -mbmi -mbmi2 -mpopcnt -mlzcnt -msse4.2 -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl
+// Link:          rapidc prog.rapid -o prog -obj ffi/asm.o
+
+// I/O Ports
+extern fn Port__In8(port: int): int;
+extern fn Port__In16(port: int): int;
+extern fn Port__In32(port: int): int;
+extern fn Port__Out8(port: int, value: int): void;
+extern fn Port__Out16(port: int, value: int): void;
+extern fn Port__Out32(port: int, value: int): void;
+
+// MSR
+extern fn Msr__Read(msr: int): int;
+extern fn Msr__Write(msr: int, value: int): void;
+
+// MMIO
+extern fn Mmio__Read8(addr: byte*): int;
+extern fn Mmio__Read16(addr: byte*): int;
+extern fn Mmio__Read32(addr: byte*): int;
+extern fn Mmio__Read64(addr: byte*): int;
+extern fn Mmio__Write8(addr: byte*, value: int): void;
+extern fn Mmio__Write16(addr: byte*, value: int): void;
+extern fn Mmio__Write32(addr: byte*, value: int): void;
+extern fn Mmio__Write64(addr: byte*, value: int): void;
+
+// Cache
+extern fn Cache__Flush(addr: byte*): void;
+extern fn Cache__FlushOpt(addr: byte*): void;
+extern fn Cache__WriteBack(addr: byte*): void;
+extern fn Cache__Prefetch(addr: byte*): void;
+
+// CPU Info
+extern fn Cpu__Cpuid(leaf: int, sub: int, eax: int*, ebx: int*, ecx: int*, edx: int*): void;
+extern fn Cpu__Vendor(buf: byte*): void;
+extern fn Cpu__Brand(buf: byte*): void;
+extern fn Cpu__Rdtsc(): int;
+extern fn Cpu__Rdtscp(aux: int*): int;
+extern fn Cpu__Rdpmc(counter: int): int;
+extern fn Cpu__Xgetbv(xcr: int): int;
+
+// System level
+extern fn Sys__Syscall(nr: int, a1: int, a2: int, a3: int, a4: int, a5: int, a6: int): int;
+extern fn Sys__Int(n: int): void;
+extern fn Mem__ReadCr3(): int;
+extern fn Mem__WriteCr3(val: int): void;
+extern fn Mem__Invlpg(addr: byte*): void;
+extern fn Mem__FlushTlb(): void;
+extern fn Mem__PkuRd(): int;
+extern fn Mem__PkuWr(val: int): void;
+
+// Memory barriers
+extern fn Mem__Mfence(): void;
+extern fn Mem__Lfence(): void;
+extern fn Mem__Sfence(): void;
+extern fn Mem__FlushIcache(addr: byte*, size: int): void;
+
+// Bit manipulation
+extern fn Bits__Popcnt(x: int): int;
+extern fn Bits__Lzcnt(x: int): int;
+extern fn Bits__Tzcnt(x: int): int;
+extern fn Bits__Andn(x: int, y: int): int;
+extern fn Bits__Bextr(x: int, start: int, len: int): int;
+extern fn Bits__Blsi(x: int): int;
+extern fn Bits__Blsmsk(x: int): int;
+extern fn Bits__Blsr(x: int): int;
+extern fn Bits__Mulx(a: int, b: int, hi: int*): int;
+extern fn Bits__Pdep(x: int, mask: int): int;
+extern fn Bits__Pext(x: int, mask: int): int;
+extern fn Bits__Sarx(x: int, n: int): int;
+extern fn Bits__Shlx(x: int, n: int): int;
+extern fn Bits__Shrx(x: int, n: int): int;
+
+// AES-NI
+extern fn Aes__Enc(dst: byte*, src: byte*, key: byte*): void;
+extern fn Aes__EncLast(dst: byte*, src: byte*, key: byte*): void;
+extern fn Aes__Dec(dst: byte*, src: byte*, key: byte*): void;
+extern fn Aes__DecLast(dst: byte*, src: byte*, key: byte*): void;
+extern fn Aes__Imc(dst: byte*, src: byte*): void;
+extern fn Aes__KeygenAssist(dst: byte*, src: byte*, imm: int): void;
+
+// SHA-NI
+extern fn Sha__Sha1Msg1(dst: byte*, src1: byte*, src2: byte*): void;
+extern fn Sha__Sha1Msg2(dst: byte*, src1: byte*, src2: byte*): void;
+extern fn Sha__Sha1NextE(dst: byte*, src1: byte*, src2: byte*): void;
+extern fn Sha__Sha256Msg1(dst: byte*, src1: byte*, src2: byte*): void;
+extern fn Sha__Sha256Msg2(dst: byte*, src1: byte*, src2: byte*): void;
+extern fn Sha__Sha256RndS2(dst: byte*, src1: byte*, src2: byte*): void;
+
+// SSE4.2
+extern fn Sse42__HasSupport(): int;
+extern fn Sse42__Crc32_8(crc: int, data: int): int;
+extern fn Sse42__Crc32_16(crc: int, data: int): int;
+extern fn Sse42__Crc32_32(crc: int, data: int): int;
+extern fn Sse42__Crc32_64(crc: int, data: int): int;
+
+// AVX-512
+extern fn Avx512__HasSupport(): int;
+extern fn Avx512__AddF64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__SubF64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__MulF64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__DivF64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__AddI64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__SubI64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__MulI64(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__And(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__Or(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__Xor(dst: byte*, a: byte*, b: byte*): void;
+extern fn Avx512__Not(dst: byte*, a: byte*): void;

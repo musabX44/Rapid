@@ -1,0 +1,15 @@
+struct Cell {
+    v: int;
+}
+var c: Cell = Cell{v: 1};
+fn main() {
+    io::out(c.v);
+    if (true) {
+        var c: Cell = Cell{v: 2};
+        io::out(c.v);
+        c.v = 3;
+        io::out(c.v);
+    }
+    io::out(c.v);
+    return;
+}

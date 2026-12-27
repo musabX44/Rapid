@@ -1,0 +1,11 @@
+fn main() {
+    io::out(int8(200));         // -56
+    io::out(uint8(300));        // 44
+    io::out(int32(3000000000)); // -1294967296
+    io::out(int(3.99));         // 3
+    io::out(int(-3.99));        // -3
+    io::out(uint32(-1));        // 4294967295
+    var d: double = double(10) / 4.0;
+    io::out(d);                 // 2.5
+    return;
+}

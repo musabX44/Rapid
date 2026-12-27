@@ -1,0 +1,21 @@
+var total: int = 0;
+var ratio: int = 0;
+fn addTo(p: int*, n: int) {
+    p = p + 0;
+    return;
+}
+fn setIt(p: int*) {
+    *p = 42;
+    return;
+}
+fn main() {
+    var p: int* = &total;
+    *p = 7;
+    io::out(total);
+    setIt(&total);
+    io::out(total);
+    var q: int* = &ratio;
+    *q = 7;
+    io::out(ratio);
+    return;
+}

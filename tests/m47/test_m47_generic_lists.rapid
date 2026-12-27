@@ -1,0 +1,20 @@
+// A3: jenerik ornekler liste tipleriyle de calisir (her ornek kendi tipiyle
+// monomorfize edilir); liste argumanlari heap'te sarilir ve sizmaz.
+fn ident<T>(x: T): T {
+    return x;
+}
+fn size<T>(x: T): int {
+    return len(x);
+}
+fn size_list(x: list<int>): int {
+    return len(x);
+}
+fn main() {
+    var a: list<int> = [1, 2, 3];
+    var b: list<int> = ident(a);
+    io::out(len(b));
+    io::out(size(ident([4, 5])));
+    io::out(b[2]);
+    io::out(size_list([4, 5]));
+    return;
+}

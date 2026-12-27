@@ -1,0 +1,5 @@
+// EXPECT-ERROR: undefined identifier: y
+fn main() {
+    var x: int = 1;
+    var z: int = y;
+}

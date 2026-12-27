@@ -1,0 +1,11 @@
+// D2: degistirilmeyen liste parametresinden gorunum; cagiran etkilenmez.
+fn first(xs: list<int>): int {
+    var ys: list<int> = xs;
+    return ys[0];
+}
+fn main() {
+    var a: list<int> = [7, 8];
+    io::out(first(a));
+    io::out(len(a));
+    return;
+}

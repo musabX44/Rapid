@@ -1,0 +1,3 @@
++ qbe -o /tmp/rapidc_EEPlh6.s /tmp/rapidc_8opRVw.ssa
+qbe: rega.c:586: rega: Assertion `x != -1' failed.
+rapidc: qbe backend failed

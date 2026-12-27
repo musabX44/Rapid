@@ -1,0 +1,13 @@
+// A4: yapi alanindaki listeye push: baslik alanda guncellenir (sahiplik yapiya ait).
+struct Bag { xs: list<int>; n: int; }
+fn main() {
+    var b: Bag = Bag { xs: [1], n: 0 };
+    var i: int = 0;
+    while (i < 40) {
+        push(b.xs, i);
+        i++;
+    }
+    io::out(len(b.xs));
+    io::out(b.xs[39]);
+    return;
+}

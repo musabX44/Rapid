@@ -1,0 +1,520 @@
+// tools/rapid/rapid.rapid — Git tabanli paket yoneticisi (Rapid ile yazilmis).
+//
+// Kullanim:
+//   rapid init [name]
+//   rapid install
+//   rapid add <name> <git-url|path>
+//   rapid remove <name>
+//   rapid update [name]
+//   rapid build [--release]
+//   rapid run [--release]
+//   rapid clean
+//   rapid list
+//
+// Bagimliliklar rapid_modules/<name> altina git clone ile alinir.
+// Commit SHA'lari rapid.lock dosyasina kaydedilir.
+
+use "std/sys.rapid" as sys;
+use "std/str.rapid" as str;
+use "std/vec.rapid" as vec;
+
+extern fn popen(cmd: string, mode: string): int;
+extern fn pclose(stream: int): int;
+extern fn fgets(buf: int*, n: int, stream: int): int;
+extern fn rapidc_strcat(buf: int*, d: string): string;
+extern fn rapidc_read_file(path: string): string;
+extern fn rapidc_write_file(path: string, s: string): int;
+extern fn rapidc_file_exists(path: string): int;
+extern fn rapidc_mkdir(path: string): int;
+extern fn rapidc_cwd(): string;
+extern fn rapidc_getenv(name: string): string;
+extern fn rapidc_remove_file(path: string): int;
+
+var g_root: string = "";
+var g_manifest_text: string = "";
+var g_dep_names: list<string> = [];
+var g_dep_specs: list<string> = [];
+
+fn runCmd(cmd: string): string {
+    var p: int = popen("bash -c '" + cmd + "' 2>&1", "r");
+    if (p == 0) { return ""; }
+    var out: string = "";
+    var buf: int* = alloc(4096);
+    while (fgets(buf, 4096, p) != 0) {
+        out = out + rapidc_strcat(buf, "");
+    }
+    pclose(p);
+    free(buf);
+    return out;
+}
+
+fn runShell(cmd: string) {
+    var _r: string = runCmd(cmd);
+}
+
+fn trim(s: string): string {
+    return str::Edit::Trim(s);
+}
+
+fn normPath(p: string): string {
+    return str::Edit::Replace(p, "\\", "/");
+}
+
+fn basename(p: string): string {
+    var i: int = str::LastIndexOf(p, "/");
+    if (i < 0) { i = str::LastIndexOf(p, "\\"); }
+    if (i < 0) { return p; }
+    return str::Substr(p, i + 1, len(p) - i - 1);
+}
+
+fn joinPath(a: string, b: string): string {
+    if (str::EndsWith(a, "/")) { return a + b; }
+    return a + "/" + b;
+}
+
+fn isWin(): bool {
+    var os: string = rapidc_getenv("OS");
+    return str::Contains(os, "Windows");
+}
+
+fn exeSuffix(): string {
+    if (isWin()) { return ".exe"; }
+    return "";
+}
+
+fn mkdirp(p: string) {
+    runShell("mkdir -p " + p);
+}
+
+fn rmrf(p: string) {
+    runShell("rm -rf " + p);
+}
+
+fn cpdir(src: string, dst: string) {
+    runShell("cp -r " + src + " " + dst);
+}
+
+fn fileExists(p: string): bool {
+    return rapidc_file_exists(p) != 0;
+}
+
+fn readFile(p: string): string {
+    if (!fileExists(p)) { return ""; }
+    return rapidc_read_file(p);
+}
+
+fn writeFile(p: string, s: string) {
+    rapidc_write_file(p, s);
+}
+
+fn findRapidc(root: string): string {
+    var cur: string = root;
+    var i: int = 0;
+    while (i < 6) {
+        var cand1: string = joinPath(cur, "rapidc");
+        var cand2: string = joinPath(cur, "rapidc.exe");
+        if (fileExists(cand1)) { return cand1; }
+        if (fileExists(cand2)) { return cand2; }
+        // parent
+        var slash: int = str::LastIndexOf(cur, "/");
+        if (slash <= 0) { break; }
+        cur = str::Substr(cur, 0, slash);
+        i++;
+    }
+    var env: string = normPath(rapidc_getenv("RAPIDC"));
+    if (env != "" && fileExists(env)) { return env; }
+    return "rapidc";
+}
+
+fn loadManifest(root: string) {
+    g_root = root;
+    var p: string = joinPath(root, "rapid.toml");
+    g_manifest_text = readFile(p);
+    g_dep_names = [];
+    g_dep_specs = [];
+    // parse sections
+    var section: string = "";
+    var lines: vec::StringVec = str::Split::All(g_manifest_text, "\n");
+    var n: int = vec::String::Len(lines);
+    var i: int = 0;
+    while (i < n) {
+        var line: string = trim(vec::String::Get(lines, i));
+        if (str::StartsWith(line, "[")) {
+            // section header
+            var end: int = str::IndexOf(line, "]");
+            if (end > 0) {
+                section = str::Substr(line, 1, end - 1);
+            }
+            i++;
+            continue;
+        }
+        if (len(line) == 0 || str::StartsWith(line, "#")) {
+            i++;
+            continue;
+        }
+        if (section == "dependencies") {
+            var eq: int = str::IndexOf(line, "=");
+            if (eq > 0) {
+                var name: string = trim(str::Substr(line, 0, eq));
+                var val: string = trim(str::Substr(line, eq + 1, len(line)));
+                push(g_dep_names, name);
+                push(g_dep_specs, val);
+            }
+        }
+        i++;
+    }
+}
+
+fn getPackageField(field: string): string {
+    var section: string = "";
+    var lines: vec::StringVec = str::Split::All(g_manifest_text, "\n");
+    var n: int = vec::String::Len(lines);
+    var i: int = 0;
+    while (i < n) {
+        var line: string = trim(vec::String::Get(lines, i));
+        if (str::StartsWith(line, "[")) {
+            var end: int = str::IndexOf(line, "]");
+            if (end > 0) { section = str::Substr(line, 1, end - 1); }
+            i++;
+            continue;
+        }
+        if (section == "package") {
+            var eq: int = str::IndexOf(line, "=");
+            if (eq > 0) {
+                var k: string = trim(str::Substr(line, 0, eq));
+                if (k == field) {
+                    var v: string = trim(str::Substr(line, eq + 1, len(line)));
+                    // strip quotes
+                    if (str::StartsWith(v, "\"")) {
+                        v = str::Substr(v, 1, len(v) - 2);
+                    }
+                    return v;
+                }
+            }
+        }
+        i++;
+    }
+    return "";
+}
+
+fn stripQuotes(s: string): string {
+    var v: string = trim(s);
+    if (str::StartsWith(v, "\"") && str::EndsWith(v, "\"") && len(v) >= 2) {
+        return str::Substr(v, 1, len(v) - 2);
+    }
+    return v;
+}
+
+fn extractField(spec: string, key: string): string {
+    // find key in spec like { git = "url", tag = "v1" }
+    var kpos: int = str::IndexOf(spec, key);
+    if (kpos < 0) { return ""; }
+    var rest: string = str::Substr(spec, kpos + len(key), len(spec));
+    // find '='
+    var eq: int = str::IndexOf(rest, "=");
+    if (eq < 0) { return ""; }
+    rest = trim(str::Substr(rest, eq + 1, len(rest)));
+    return stripQuotes(rest);
+}
+
+fn resolveSpecUrl(spec: string): string {
+    var s: string = trim(spec);
+    if (str::StartsWith(s, "\"")) {
+        return stripQuotes(s);
+    }
+    // dict
+    var git: string = extractField(s, "git");
+    if (git != "") { return git; }
+    var url: string = extractField(s, "url");
+    if (url != "") { return url; }
+    return "";
+}
+
+fn resolveSpecPath(spec: string): string {
+    var s: string = trim(spec);
+    if (!str::StartsWith(s, "{")) { return ""; }
+    return extractField(s, "path");
+}
+
+fn resolveSpecRef(spec: string): string {
+    var s: string = trim(spec);
+    if (!str::StartsWith(s, "{")) { return ""; }
+    var r: string = extractField(s, "branch");
+    if (r == "") { r = extractField(s, "tag"); }
+    if (r == "") { r = extractField(s, "commit"); }
+    if (r == "") { r = extractField(s, "rev"); }
+    return r;
+}
+
+fn gitHeadSha(dir: string): string {
+    var out: string = runCmd("git -C " + dir + " rev-parse HEAD");
+    return trim(out);
+}
+
+fn installOne(name: string, spec: string) {
+    var md: string = joinPath(g_root, "rapid_modules");
+    mkdirp(md);
+    var target: string = joinPath(md, name);
+    rmrf(target);
+    var path: string = resolveSpecPath(spec);
+    if (path != "") {
+        var src: string = path;
+        var isAbs: bool = str::StartsWith(path, "/") || str::Contains(path, ":");
+        if (!isAbs) {
+            src = joinPath(g_root, path);
+        }
+        cpdir(src, target);
+        io::out("installed " + name + " (path)");
+    } else {
+        var url: string = resolveSpecUrl(spec);
+        if (url == "") {
+            io::out("error: no git url/path for " + name);
+            return;
+        }
+        var ref: string = resolveSpecRef(spec);
+        var cmd: string = "git clone --depth 1";
+        if (ref != "") {
+            cmd = cmd + " --branch " + ref;
+        }
+        cmd = cmd + " " + url + " " + target;
+        var out: string = runCmd(cmd);
+        if (len(trim(out)) > 0) { io::out(out); }
+        if (ref != "") {
+            runShell("git -C " + target + " checkout " + ref);
+        }
+        io::out("installed " + name);
+    }
+    // lock entry
+    var sha: string = gitHeadSha(target);
+    if (sha == "") { sha = "path"; }
+    var lockLine: string = name + " " + sha + " " + spec + "\n";
+    var lockPath: string = joinPath(g_root, "rapid.lock");
+    // append (simple; rewrite handled by installAll)
+    rapidc_append_file(lockPath, lockLine);
+}
+
+fn installAll() {
+    loadManifest(g_root);
+    // reset lock
+    var lockPath: string = joinPath(g_root, "rapid.lock");
+    writeFile(lockPath, "");
+    var n: int = len(g_dep_names);
+    io::out("installing " + str::CharToStr(0) + ""); // noop placeholder
+    var i: int = 0;
+    while (i < n) {
+        io::out("installing " + g_dep_names[i] + "...");
+        installOne(g_dep_names[i], g_dep_specs[i]);
+        i++;
+    }
+    io::out("installed " + str::Edit::Format("{}", str::CharToStr(48 + n)) + " dependencies");
+}
+
+fn writeManifest() {
+    var pkgName: string = getPackageField("name");
+    if (pkgName == "") { pkgName = basename(g_root); }
+    var version: string = getPackageField("version");
+    if (version == "") { version = "0.1.0"; }
+    var mainf: string = getPackageField("main");
+    if (mainf == "") { mainf = "src/main.rapid"; }
+    var text: string = "[package]\nname = \"" + pkgName + "\"\nversion = \"" + version + "\"\nmain = \"" + mainf + "\"\n\n[dependencies]\n";
+    var i: int = 0;
+    while (i < len(g_dep_names)) {
+        text = text + g_dep_names[i] + " = " + g_dep_specs[i] + "\n";
+        i++;
+    }
+    writeFile(joinPath(g_root, "rapid.toml"), text);
+}
+
+fn cmdInit() {
+    var nameArg: string = "";
+    if (sys::Args::Count() >= 3) { nameArg = sys::Args::Get(2); }
+    var root: string = normPath(rapidc_cwd());
+    if (nameArg != "") {
+        root = joinPath(normPath(rapidc_cwd()), nameArg);
+        mkdirp(root);
+    }
+    var name: string = basename(root);
+    if (nameArg != "") { name = nameArg; }
+    // write manifest
+    var manifest: string = "[package]\nname = \"" + name + "\"\nversion = \"0.1.0\"\nmain = \"src/main.rapid\"\n\n[dependencies]\n# name = \"https://github.com/user/repo.git\"\n# name = { path = \"../localpkg\" }\n";
+    writeFile(joinPath(root, "rapid.toml"), manifest);
+    mkdirp(joinPath(root, "src"));
+    var mainPath: string = joinPath(joinPath(root, "src"), "main.rapid");
+    if (!fileExists(mainPath)) {
+        writeFile(mainPath, "fn main() {\n    io::out(\"Hello, Rapid\");\n    return;\n}\n");
+    }
+    io::out("initialized project '" + name + "' in " + root);
+}
+
+fn cmdInstall() {
+    var root: string = normPath(rapidc_cwd());
+    loadManifest(root);
+    if (g_manifest_text == "") {
+        io::out("rapid.toml not found");
+        return;
+    }
+    installAll();
+}
+
+fn cmdAdd() {
+    if (sys::Args::Count() < 4) {
+        io::out("usage: rapid add <name> <url-or-path>");
+        return;
+    }
+    var root: string = normPath(rapidc_cwd());
+    loadManifest(root);
+    if (g_manifest_text == "") {
+        io::out("rapid.toml not found; run 'rapid init'");
+        return;
+    }
+    var depName: string = sys::Args::Get(2);
+    var depUrl: string = sys::Args::Get(3);
+    // determine spec string
+    var spec: string = depUrl;
+    if (str::StartsWith(depUrl, "http") || str::StartsWith(depUrl, "git@") || str::StartsWith(depUrl, "file://")) {
+        spec = "\"" + depUrl + "\"";
+    } else {
+        spec = "{ path = \"" + depUrl + "\" }";
+    }
+    // update or append
+    var found: int = -1;
+    var i: int = 0;
+    while (i < len(g_dep_names)) {
+        if (g_dep_names[i] == depName) { found = i; }
+        i++;
+    }
+    if (found >= 0) {
+        g_dep_specs[found] = spec;
+    } else {
+        push(g_dep_names, depName);
+        push(g_dep_specs, spec);
+    }
+    writeManifest();
+    installOne(depName, spec);
+    io::out("added " + depName);
+}
+
+fn cmdRemove() {
+    if (sys::Args::Count() < 3) {
+        io::out("usage: rapid remove <name>");
+        return;
+    }
+    var root: string = normPath(rapidc_cwd());
+    loadManifest(root);
+    var name: string = sys::Args::Get(2);
+    var newNames: list<string> = [];
+    var newSpecs: list<string> = [];
+    var i: int = 0;
+    while (i < len(g_dep_names)) {
+        if (g_dep_names[i] != name) {
+            push(newNames, g_dep_names[i]);
+            push(newSpecs, g_dep_specs[i]);
+        }
+        i++;
+    }
+    g_dep_names = newNames;
+    g_dep_specs = newSpecs;
+    writeManifest();
+    rmrf(joinPath(joinPath(root, "rapid_modules"), name));
+    io::out("removed " + name);
+}
+
+fn cmdUpdate() {
+    var root: string = normPath(rapidc_cwd());
+    loadManifest(root);
+    var targetName: string = "";
+    if (sys::Args::Count() >= 3) { targetName = sys::Args::Get(2); }
+    var md: string = joinPath(root, "rapid_modules");
+    var i: int = 0;
+    while (i < len(g_dep_names)) {
+        var name: string = g_dep_names[i];
+        if (targetName == "" || targetName == name) {
+            var dir: string = joinPath(md, name);
+            io::out("updating " + name + "...");
+            var out: string = runCmd("git -C " + dir + " pull --ff-only");
+            if (len(trim(out)) > 0) { io::out(out); }
+        }
+        i++;
+    }
+    io::out("done");
+}
+
+fn cmdBuild() {
+    var root: string = normPath(rapidc_cwd());
+    loadManifest(root);
+    var release: bool = false;
+    var i: int = 2;
+    while (i < sys::Args::Count()) {
+        if (sys::Args::Get(i) == "--release") { release = true; }
+        i++;
+    }
+    var rc: string = findRapidc(root);
+    var mainRel: string = getPackageField("main");
+    if (mainRel == "") { mainRel = "src/main.rapid"; }
+    var mainPath: string = joinPath(root, mainRel);
+    var pkgName: string = getPackageField("name");
+    if (pkgName == "") { pkgName = basename(root); }
+    var outDir: string = joinPath(root, "build");
+    mkdirp(outDir);
+    var out: string = joinPath(outDir, pkgName + exeSuffix());
+    var cmd: string = rc + " " + mainPath + " -o " + out;
+    if (release) { cmd = cmd + " --release"; }
+    io::out(cmd);
+    var outp: string = runCmd(cmd);
+    if (len(trim(outp)) > 0) { io::out(outp); }
+    io::out("built " + out);
+}
+
+fn cmdRun() {
+    var root: string = normPath(rapidc_cwd());
+    cmdBuild();
+    loadManifest(root);
+    var pkgName: string = getPackageField("name");
+    if (pkgName == "") { pkgName = basename(root); }
+    var out: string = joinPath(joinPath(root, "build"), pkgName + exeSuffix());
+    var outp: string = runCmd(out);
+    if (len(trim(outp)) > 0) { io::out(outp); }
+}
+
+fn cmdClean() {
+    var root: string = normPath(rapidc_cwd());
+    rmrf(joinPath(root, "build"));
+    io::out("cleaned");
+}
+
+fn cmdList() {
+    var root: string = normPath(rapidc_cwd());
+    loadManifest(root);
+    var i: int = 0;
+    while (i < len(g_dep_names)) {
+        io::out(g_dep_names[i] + " = " + g_dep_specs[i]);
+        i++;
+    }
+    if (len(g_dep_names) == 0) {
+        io::out("(no dependencies)");
+    }
+}
+
+fn printUsage() {
+    io::out("usage: rapid <command> [args]");
+    io::out("commands: init, install, add, remove, update, build, run, clean, list");
+}
+
+fn main() {
+    var argc: int = sys::Args::Count();
+    if (argc < 2) {
+        printUsage();
+        return;
+    }
+    var cmd: string = sys::Args::Get(1);
+    if (cmd == "init") { cmdInit(); }
+    else if (cmd == "install") { cmdInstall(); }
+    else if (cmd == "add") { cmdAdd(); }
+    else if (cmd == "remove") { cmdRemove(); }
+    else if (cmd == "update") { cmdUpdate(); }
+    else if (cmd == "build") { cmdBuild(); }
+    else if (cmd == "run") { cmdRun(); }
+    else if (cmd == "clean") { cmdClean(); }
+    else if (cmd == "list") { cmdList(); }
+    else { printUsage(); }
+}

@@ -1,0 +1,18 @@
+// A1: dongu govdesindeki yerel listeler break/continue'da dogru serbest birakilir.
+fn main() {
+    var total: int = 0;
+    var i: int = 0;
+    while (i < 5) {
+        var tmp: list<int> = [i, i + 1];
+        i++;
+        if (i == 2) { continue; }
+        if (i == 4) {
+            total = total + len(tmp);
+            break;
+        }
+        total = total + tmp[0];
+    }
+    io::out(total);
+    io::out(i);
+    return;
+}

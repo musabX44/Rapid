@@ -1,0 +1,19 @@
+// M44 --freestanding: io:: ciktilari libc printf olmadan ayni sonucu vermeli.
+fn main() {
+    io::out("merhaba");
+    io::out(42);
+    io::out(-7);
+    io::out(3.5);
+    io::out("ab" + "cd");
+    io::out(2.0 / 3.0);
+    io::out(123456789.0);
+    io::out(0.00001 + 0.0);
+    var b: byte = 65;
+    io::out(b);
+    var f: float = 1.5;
+    io::out(f);
+    io::out("ab" + "cd");
+    io::out(toString(1234));
+    io::out(toInt("-99") + 1);
+    io::out(toDouble(7) / 2.0);
+}

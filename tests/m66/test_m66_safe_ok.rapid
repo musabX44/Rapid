@@ -1,0 +1,28 @@
+// M66: bellek guvenligi - gecerli ham isaretci, &yerel/&alan, dilim ve
+// kacis eden (elle serbest birakilmayan) alloc blogu program sonunda temizlenir.
+use "std/std.rapid";
+
+struct Hold { p: int*; }
+
+fn bump(p: int*): int {
+    p[0] = p[0] + 1;
+    return p[0];
+}
+
+fn main() {
+    var x: int = 10;
+    var px: int* = &x;
+    *px = 11;
+    io::out(x);
+
+    var a: int* = alloc(24);
+    a[0] = 1; a[1] = 2; a[2] = 3;
+    io::out(bump(a));
+    var q: int* = a + 2;
+    io::out(*q);
+
+    var h: Hold;
+    h.p = alloc(32);
+    h.p[0] = 99;
+    io::out(h.p[0]);
+}

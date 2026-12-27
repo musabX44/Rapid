@@ -1,0 +1,84 @@
+// M72: std eklentileri — vec::Double / vec::String, std::Conv,
+// sys::Time, str::Hash.
+use "std/list.rapid";
+use "std/vec.rapid" as vec;
+use "std/sys.rapid";
+use "std/str.rapid";
+
+fn main() {
+    // vec::Double
+    var dl: vec::DoubleVec = vec::Double::New(0);
+    dl = vec::Double::Push(dl, 2.5);
+    dl = vec::Double::Push(dl, -1.0);
+    dl = vec::Double::Push(dl, 0.5);
+    dl = vec::Double::Push(dl, 1.5);
+    dl = vec::Double::Sort(dl);
+    io::out(vec::Double::Len(dl));
+    io::out(vec::Double::Get(dl, 0));
+    io::out(vec::Double::Get(dl, 1));
+    io::out(vec::Double::Get(dl, 2));
+    io::out(vec::Double::Get(dl, 3));
+    vec::Double::Free(dl);
+
+    // vec::String
+    var sl: vec::StringVec = vec::String::New(0);
+    sl = vec::String::Push(sl, "banana");
+    sl = vec::String::Push(sl, "apple");
+    sl = vec::String::Push(sl, "cherry");
+    sl = vec::String::Push(sl, "apricot");
+    sl = vec::String::Sort(sl);
+    io::out(vec::String::Len(sl));
+    io::out(vec::String::Get(sl, 0));
+    io::out(vec::String::Get(sl, 1));
+    io::out(vec::String::Get(sl, 2));
+    io::out(vec::String::Get(sl, 3));
+    vec::String::Free(sl);
+
+    // vec::Double (sabit boyut)
+    var da: vec::DoubleVec = vec::Double::New(3);
+    vec::Double::Set(da, 0, 3.25);
+    vec::Double::Set(da, 1, -2.5);
+    vec::Double::Set(da, 2, 0.75);
+    da = vec::Double::Sort(da);
+    io::out(vec::Double::Len(da));
+    io::out(vec::Double::Get(da, 0));
+    io::out(vec::Double::Get(da, 1));
+    io::out(vec::Double::Get(da, 2));
+
+    // vec::String (sabit boyut)
+    var sa: vec::StringVec = vec::String::New(3);
+    vec::String::Set(sa, 0, "delta");
+    vec::String::Set(sa, 1, "alpha");
+    vec::String::Set(sa, 2, "charlie");
+    sa = vec::String::Sort(sa);
+    io::out(vec::String::Len(sa));
+    io::out(vec::String::Get(sa, 0));
+    io::out(vec::String::Get(sa, 1));
+    io::out(vec::String::Get(sa, 2));
+    vec::Double::Free(da);
+    vec::String::Free(sa);
+
+    // std::Conv
+    io::out(std::Conv::ToInt("42"));
+    io::out(std::Conv::ToInt("-17"));
+    io::out(std::Conv::ToInt("0"));
+    io::out(std::Conv::ToDouble("2.5"));
+    io::out(std::Conv::ToDouble("-1.25"));
+    io::out(std::Conv::ToDouble("0.5") + 1.0);
+
+    // str::Hash (FNV-1a 32-bit)
+    io::out(str::Hash::Fnv1a("hello"));
+    io::out(str::Hash::Fnv1a32("hello"));
+    io::out(str::Hash::Fnv1a(""));
+    io::out(str::Hash::Fnv1a("a"));
+
+    // sys::Time
+    var t0: int = sys::Time::ClockNs();
+    sys::Process::Sleep(2);
+    var t1: int = sys::Time::ClockNs();
+    io::out(t1 > t0);
+    io::out(t0 > 0);
+    io::out(t1 - t0 >= 100000);
+    io::out(sys::Time::ClockMs() >= 0);
+    io::out(sys::Time::NowNs() > 1000000000000000000);
+}

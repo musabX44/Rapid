@@ -1,0 +1,7 @@
+fn work(): int { return 42; }
+fn main() {
+    var h: int = thread::spawn(work);
+    io::out(thread::join(h));
+    var h2: int = thread::spawn(fn() => 7);
+    io::out(thread::join(h2));
+}

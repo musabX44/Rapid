@@ -1,0 +1,175 @@
+module matrix;
+// std/matrix.rapid — double matris yardimcilari.
+//
+// Kullanim:
+//     use "std/matrix.rapid";
+//     var m: matrix::Matrix = matrix::New(2, 2);
+//     matrix::Set(m, 0, 1, 5.0);
+//     io::out(matrix::Get(m, 0, 1));
+
+struct Matrix {
+    rows: int;
+    cols: int;
+    data: double*;
+}
+
+fn New(rows: int, cols: int): Matrix {
+    var m: Matrix;
+    m.rows = rows;
+    m.cols = cols;
+    var n: int = rows * cols;
+    if (n < 1) { n = 1; }
+    m.data = alloc(n * 8);
+    var i: int = 0;
+    while (i < rows * cols) {
+        m.data[i] = 0.0;
+        i++;
+    }
+    return m;
+}
+
+fn Identity(n: int): Matrix {
+    var m: Matrix = matrix::New(n, n);
+    var i: int = 0;
+    while (i < n) {
+        matrix::Set(m, i, i, 1.0);
+        i++;
+    }
+    return m;
+}
+
+fn Copy(m: Matrix): Matrix {
+    var out: Matrix = matrix::New(m.rows, m.cols);
+    var i: int = 0;
+    while (i < m.rows * m.cols) {
+        out.data[i] = m.data[i];
+        i++;
+    }
+    return out;
+}
+
+fn Free(m: Matrix) {
+    free(m.data);
+}
+
+fn Get(m: Matrix, row: int, col: int): double {
+    var index: int = row * m.cols + col;
+    return m.data[index];
+}
+
+fn Set(m: Matrix, row: int, col: int, value: double) {
+    var index: int = row * m.cols + col;
+    m.data[index] = value;
+}
+
+fn Cells(m: Matrix): int { return m.rows * m.cols; }
+
+fn Fill(m: Matrix, value: double): Matrix {
+    var i: int = 0;
+    while (i < m.rows * m.cols) {
+        m.data[i] = value;
+        i++;
+    }
+    return m;
+}
+
+fn Print(m: Matrix) {
+    var r: int = 0;
+    while (r < m.rows) {
+        var c: int = 0;
+        while (c < m.cols) {
+            io::out(matrix::Get(m, r, c));
+            c++;
+        }
+        r++;
+    }
+}
+
+fn Add(a: Matrix, b: Matrix): Matrix {
+    if (a.rows != b.rows || a.cols != b.cols) { return matrix::New(0, 0); }
+    var out: Matrix = matrix::New(a.rows, a.cols);
+    var i: int = 0;
+    while (i < a.rows * a.cols) {
+        out.data[i] = a.data[i] + b.data[i];
+        i++;
+    }
+    return out;
+}
+
+fn Sub(a: Matrix, b: Matrix): Matrix {
+    if (a.rows != b.rows || a.cols != b.cols) { return matrix::New(0, 0); }
+    var out: Matrix = matrix::New(a.rows, a.cols);
+    var i: int = 0;
+    while (i < a.rows * a.cols) {
+        out.data[i] = a.data[i] - b.data[i];
+        i++;
+    }
+    return out;
+}
+
+fn Mul(a: Matrix, b: Matrix): Matrix {
+    if (a.cols != b.rows) { return matrix::New(0, 0); }
+    var out: Matrix = matrix::New(a.rows, b.cols);
+    var r: int = 0;
+    while (r < a.rows) {
+        var c: int = 0;
+        while (c < b.cols) {
+            var acc: double = 0.0;
+            var k: int = 0;
+            while (k < a.cols) {
+                acc = acc + matrix::Get(a, r, k) * matrix::Get(b, k, c);
+                k++;
+            }
+            matrix::Set(out, r, c, acc);
+            c++;
+        }
+        r++;
+    }
+    return out;
+}
+
+fn Scale(m: Matrix, factor: double): Matrix {
+    var out: Matrix = matrix::New(m.rows, m.cols);
+    var i: int = 0;
+    while (i < m.rows * m.cols) {
+        out.data[i] = m.data[i] * factor;
+        i++;
+    }
+    return out;
+}
+
+fn Transpose(m: Matrix): Matrix {
+    var out: Matrix = matrix::New(m.cols, m.rows);
+    var r: int = 0;
+    while (r < m.rows) {
+        var c: int = 0;
+        while (c < m.cols) {
+            matrix::Set(out, c, r, matrix::Get(m, r, c));
+            c++;
+        }
+        r++;
+    }
+    return out;
+}
+
+fn Trace(m: Matrix): double {
+    var n: int = m.rows;
+    if (m.cols < n) { n = m.cols; }
+    var total: double = 0.0;
+    var i: int = 0;
+    while (i < n) {
+        total = total + matrix::Get(m, i, i);
+        i++;
+    }
+    return total;
+}
+
+fn Equal(a: Matrix, b: Matrix): bool {
+    if (a.rows != b.rows || a.cols != b.cols) { return false; }
+    var i: int = 0;
+    while (i < a.rows * a.cols) {
+        if (a.data[i] != b.data[i]) { return false; }
+        i++;
+    }
+    return true;
+}

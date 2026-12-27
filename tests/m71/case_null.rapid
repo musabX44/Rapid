@@ -1,0 +1,1 @@
+fn main() { var p: int* = null; io::out(*p); }

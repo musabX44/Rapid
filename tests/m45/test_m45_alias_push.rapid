@@ -1,0 +1,9 @@
+// A1: eskiden use-after-free veren liste atamasi. b, a'nin kopyasi olmali.
+fn main() {
+    var a: list<int> = [1, 2];
+    var b: list<int> = a;
+    push(b, 3);
+    io::out(len(a));
+    io::out(len(b));
+    return;
+}

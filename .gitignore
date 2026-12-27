@@ -1,0 +1,19 @@
+# derleme ciktilari
+build/
+rapidc
+runtime*.o
+*.ll
+*.img
+a.out
+
+# docs/meta
+API_CONVENTION
+API_CONVENTION.md
+AGENTS.md
+
+# poc & bench
+poc/
+bench2/
+
+# turkish docs
+docs-tr/

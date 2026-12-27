@@ -1,0 +1,265 @@
+module str;
+// std/str.rapid — string yardimcilari (builtin string tipi icin).
+//
+// Kullanim: use "std/str.rapid";   (str::Trim(s), str::Split::All(s, ","), ...)
+//
+// Indeksler BAYT tabanlidir (string UTF-8 farkindaligi yoktur; len bayt sayar).
+// Yeni string'ler her seferinde yeniden tahsis edilir.
+
+use "std/vec.rapid" as vec;
+
+// ---- C runtime --------------------------------------------------------------
+extern fn rapidc_char_to_str(b: byte): string;
+extern fn rapidc_substr(s: string, start: int, n: int): string;
+extern fn rapidc_str_repeat(s: string, n: int): string;
+
+private fn __hasByte(chars: string, c: byte): bool {
+    var i: int = 0;
+    while (i < len(chars)) {
+        if (chars[i] == c) { return true; }
+        i++;
+    }
+    return false;
+}
+
+// ---- str::* : temel yardimcilar --------------------------------------------
+fn CharToStr(b: byte): string { return rapidc_char_to_str(b); }
+
+fn Substr(s: string, start: int, n: int): string {
+    return rapidc_substr(s, start, n);
+}
+
+fn IndexFrom(s: string, t: string, from: int): int {
+    var m: int = len(t);
+    var i: int = from;
+    if (i < 0) { i = 0; }
+    if (m == 0) { return i; }
+    while (i + m <= len(s)) {
+        if (str::Substr(s, i, m) == t) { return i; }
+        i++;
+    }
+    return -1;
+}
+
+fn IndexOf(s: string, t: string): int { return str::IndexFrom(s, t, 0); }
+
+fn LastIndexOf(s: string, t: string): int {
+    var m: int = len(t);
+    var i: int = len(s) - m;
+    if (m == 0) { return len(s); }
+    while (i >= 0) {
+        if (str::Substr(s, i, m) == t) { return i; }
+        i--;
+    }
+    return -1;
+}
+
+fn Contains(s: string, t: string): bool { return str::IndexOf(s, t) >= 0; }
+
+fn StartsWith(s: string, t: string): bool {
+    if (len(t) > len(s)) { return false; }
+    return str::Substr(s, 0, len(t)) == t;
+}
+
+fn EndsWith(s: string, t: string): bool {
+    if (len(t) > len(s)) { return false; }
+    return str::Substr(s, len(s) - len(t), len(t)) == t;
+}
+
+fn IsEmpty(s: string): bool { return len(s) == 0; }
+
+fn EqIgnoreCase(a: string, b: string): bool {
+    return str::Edit::ToLower(a) == str::Edit::ToLower(b);
+}
+
+fn Count(s: string, t: string): int {
+    if (len(t) == 0) { return 0; }
+    var n: int = 0;
+    var pos: int = 0;
+    var i: int = str::IndexFrom(s, t, 0);
+    while (i >= 0) {
+        n++;
+        pos = i + len(t);
+        i = str::IndexFrom(s, t, pos);
+    }
+    return n;
+}
+
+// ---- str::Char::* : bayt siniflandirma -------------------------------------
+fn Char__IsSpace(c: byte): bool {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+fn Char__IsDigit(c: byte): bool { return c >= 48 && c <= 57; }
+fn Char__IsUpper(c: byte): bool { return c >= 65 && c <= 90; }
+fn Char__IsLower(c: byte): bool { return c >= 97 && c <= 122; }
+fn Char__IsAlpha(c: byte): bool { return str::Char::IsUpper(c) || str::Char::IsLower(c); }
+fn Char__IsAlnum(c: byte): bool { return str::Char::IsAlpha(c) || str::Char::IsDigit(c); }
+
+// ---- str::Edit::* : kirpma, degistirme, bicim ------------------------------
+fn Edit__TrimStart(s: string): string {
+    var i: int = 0;
+    while (i < len(s) && str::Char::IsSpace(s[i])) { i++; }
+    return str::Substr(s, i, len(s) - i);
+}
+
+fn Edit__TrimEnd(s: string): string {
+    var e: int = len(s);
+    while (e > 0 && str::Char::IsSpace(s[e - 1])) { e--; }
+    return str::Substr(s, 0, e);
+}
+
+fn Edit__Trim(s: string): string { return str::Edit::TrimEnd(str::Edit::TrimStart(s)); }
+
+fn Edit__TrimChars(s: string, chars: string): string {
+    var a: int = 0;
+    var b: int = len(s);
+    while (a < b && __hasByte(chars, s[a])) { a++; }
+    while (b > a && __hasByte(chars, s[b - 1])) { b--; }
+    return str::Substr(s, a, b - a);
+}
+
+fn Edit__ReplaceFirst(s: string, old: string, new: string): string {
+    var i: int = str::IndexOf(s, old);
+    if (len(old) == 0 || i < 0) { return s; }
+    return str::Substr(s, 0, i) + new + str::Substr(s, i + len(old), len(s));
+}
+
+fn Edit__Replace(s: string, old: string, new: string): string {
+    if (len(old) == 0) { return s; }
+    var r: string = "";
+    var pos: int = 0;
+    var i: int = str::IndexFrom(s, old, 0);
+    while (i >= 0) {
+        r = r + str::Substr(s, pos, i - pos) + new;
+        pos = i + len(old);
+        i = str::IndexFrom(s, old, pos);
+    }
+    return r + str::Substr(s, pos, len(s) - pos);
+}
+
+fn Edit__ToUpper(s: string): string {
+    var r: string = "";
+    var i: int = 0;
+    while (i < len(s)) {
+        var c: int = s[i];
+        if (c >= 97 && c <= 122) { c = c - 32; }
+        r = r + str::CharToStr(c);
+        i++;
+    }
+    return r;
+}
+
+fn Edit__ToLower(s: string): string {
+    var r: string = "";
+    var i: int = 0;
+    while (i < len(s)) {
+        var c: int = s[i];
+        if (c >= 65 && c <= 90) { c = c + 32; }
+        r = r + str::CharToStr(c);
+        i++;
+    }
+    return r;
+}
+
+fn Edit__Repeat(s: string, n: int): string {
+    return rapidc_str_repeat(s, n);
+}
+
+fn Edit__Reverse(s: string): string {
+    var r: string = "";
+    var i: int = len(s) - 1;
+    while (i >= 0) {
+        r = r + str::CharToStr(s[i]);
+        i--;
+    }
+    return r;
+}
+
+fn Edit__PadLeft(s: string, width: int, fill: byte): string {
+    var r: string = s;
+    while (len(r) < width) { r = str::CharToStr(fill) + r; }
+    return r;
+}
+
+fn Edit__PadRight(s: string, width: int, fill: byte): string {
+    var r: string = s;
+    while (len(r) < width) { r = r + str::CharToStr(fill); }
+    return r;
+}
+
+fn Edit__Format(t: string, a: string): string { return str::Edit::ReplaceFirst(t, "{}", a); }
+fn Edit__Format(t: string, a: string, b: string): string {
+    return str::Edit::Format(str::Edit::Format(t, a), b);
+}
+fn Edit__Format(t: string, a: string, b: string, c: string): string {
+    return str::Edit::Format(str::Edit::Format(str::Edit::Format(t, a), b), c);
+}
+fn Edit__Format(t: string, a: string, b: string, c: string, d: string): string {
+    return str::Edit::Format(str::Edit::Format(str::Edit::Format(str::Edit::Format(t, a), b), c), d);
+}
+
+// ---- str::Split::* : bolme ve birlestirme ----------------------------------
+fn Split__Count(s: string, sep: string): int {
+    if (len(sep) == 0) { return 1; }
+    var n: int = 1;
+    var i: int = str::IndexFrom(s, sep, 0);
+    while (i >= 0) {
+        n++;
+        i = str::IndexFrom(s, sep, i + len(sep));
+    }
+    return n;
+}
+
+fn Split__Part(s: string, sep: string, i: int): string {
+    if (len(sep) == 0) {
+        if (i == 0) { return s; }
+        return "";
+    }
+    var k: int = 0;
+    var start: int = 0;
+    var pos: int = str::IndexFrom(s, sep, 0);
+    while (pos >= 0) {
+        if (k == i) { return str::Substr(s, start, pos - start); }
+        k++;
+        start = pos + len(sep);
+        pos = str::IndexFrom(s, sep, start);
+    }
+    if (k == i) { return str::Substr(s, start, len(s) - start); }
+    return "";
+}
+
+fn Split__All(s: string, sep: string): vec::StringVec {
+    var n: int = str::Split::Count(s, sep);
+    var out: vec::StringVec = vec::String::New(0);
+    var i: int = 0;
+    while (i < n) {
+        out = vec::String::Push(out, str::Split::Part(s, sep, i));
+        i++;
+    }
+    return out;
+}
+
+fn Split__Join(parts: vec::StringVec, sep: string): string {
+    var r: string = "";
+    var n: int = vec::String::Len(parts);
+    var i: int = 0;
+    while (i < n) {
+        if (i > 0) { r = r + sep; }
+        r = r + vec::String::Get(parts, i);
+        i++;
+    }
+    return r;
+}
+
+// ---- str::Hash::* : FNV-1a -------------------------------------------------
+fn Hash__Fnv1a32(s: string): int {
+    var h: int = 2166136261;
+    var i: int = 0;
+    while (i < len(s)) {
+        h = h ^ s[i];
+        h = (h * 16777619) & 4294967295;
+        i++;
+    }
+    return h;
+}
+fn Hash__Fnv1a(s: string): int { return str::Hash::Fnv1a32(s); }

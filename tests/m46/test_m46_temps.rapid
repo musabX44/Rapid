@@ -1,0 +1,29 @@
+// A2: kullanilmayan ve argument olarak kullanilan liste sonuclari sizmaz.
+fn mk(n: int): list<int> {
+    var xs: list<int> = [];
+    var i: int = 0;
+    while (i < n) {
+        push(xs, i);
+        i++;
+    }
+    return xs;
+}
+fn total(xs: list<int>): int {
+    var s: int = 0;
+    var j: int = 0;
+    while (j < len(xs)) {
+        s = s + xs[j];
+        j++;
+    }
+    return s;
+}
+fn main() {
+    mk(3);
+    io::out(len(mk(4)));
+    io::out(total(mk(4)));
+    if (len(mk(2)) == 2) { io::out(1); }
+    var k: int = 0;
+    while (len(mk(k)) < 3) { k++; }
+    io::out(k);
+    return;
+}

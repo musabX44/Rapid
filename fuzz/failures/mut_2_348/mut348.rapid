@@ -1,0 +1,37 @@
+// A4: yapi donusu heap'te bir kabukla gelir; yerel yigin bellegi donulmez.
+// Geciciler ve atilan donuslerin liste alanlari sizmaz.
+struct Pt { x: int; y: int; z: int; }
+struct Bag { xs: list<int>; n: int; }
+fn mk(k: int): Pt {
+    var t: Pt = Pt { x: k, y: k + 1, z: k + 2 };
+    return t;
+}
+fn bag(k: int): Bag {
+    var p: Pt = mk(5);
+    var b: Bag = Bag { xs: [k, k], n: k };
+    return b;
+}
+fn pass(p: Bag): Bag {
+    return p;
+}
+fn clobber(a: int, b: int): int {
+    var u: Pt = Pt { x: 999, y: 999, z: 999 };
+    return u.x + a + b;
+}
+fn main() {
+    var p: Pt = mk(5);
+    io::out(clobber(1, 2));
+    io::out(p.x);
+    io::out(p.z);
+    io::out(mk(7).y);
+    mk(1);
+    io::out(len(bag(3).xs));
+    var g: Bag = bag(4);
+    var h: Bag = pass(g);
+    io::out(h.xs[1]);
+    g.xs = [8, 8, 8];
+    io::out(len(h.xs));
+    io::out(len(g.xs));
+    bag(2);
+    return;
+}

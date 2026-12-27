@@ -1,0 +1,11 @@
+// C header okuyucusu: libc_subset.h prototiplerinden extern fn bildirimleri uretilir;
+// C yardımcı dosyasına gerek yoktur.
+header "libc_subset.h";
+fn main() {
+    io::out(toInt(strlen("hello")));
+    io::out(abs(-3));
+    io::out(labs(-40));
+    io::out(atoi("57"));
+    io::out(toInt(sqrt(16.0)));
+    return;
+}

@@ -1,0 +1,16 @@
+use "std/ds.rapid";
+fn main() {
+    var s: ds::Stack = ds::Stack::New();
+    var i: int = 0;
+    while (i < 20000) { s = ds::Stack::Push(s, i); i++; }
+    var sum: int = 0;
+    while (ds::Stack::Len(s) > 0) { sum = sum + ds::Stack::Top(s); s = ds::Stack::Pop(s); }
+    io::out(sum);                              // 199990000
+    var q: ds::Queue = ds::Queue::New();
+    i = 0;
+    while (i < 20000) { q = ds::Queue::Push(q, i); i++; }
+    var f: int = 0;
+    while (!ds::Queue::Empty(q)) { f = f + ds::Queue::Front(q); q = ds::Queue::Pop(q); }
+    io::out(f);                                // 199990000
+    return;
+}

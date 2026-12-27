@@ -1,0 +1,18 @@
+module clib global;
+// std/clib.rapid: C string.h / stdlib.h bildirimleri (keyword => extern).
+//
+// `module clib global;` sayesinde `clib::strlen(s)` ve eski oneksiz `strlen(s)`
+// ayni C fonksiyonuna gider.
+//
+// Sahiplik notu: rapidc'de `string` dönüşlü bir çağrının sonucu sahipli kabul
+// edilir (atılırsa ya da bir değişkene bağlanırsa serbest bırakılır). memcpy,
+// memset, strcpy, strcat bellek bloğunun KENDİSİNİ geri döndürür; onlar sahip
+// değildir, bu yüzden dönüş tipi `int*` (sahipsiz işaretçi) bildirilir. Böylece
+// `memcpy(d, s, n);` gibi bir çağrı d'yi yanlışlıkla serbest bırakmaz.
+keyword memcpy(dst: string, src: string, n: int): int* => extern "memcpy";
+keyword memset(dst: string, c: int, n: int): int* => extern "memset";
+keyword strlen(s: string): int => extern "strlen";
+keyword strcmp(a: string, b: string): int => extern "strcmp";
+keyword strcpy(dest: string, src: string): int* => extern "strcpy";
+keyword strcat(dest: string, src: string): int* => extern "strcat";
+keyword malloc(size: int): string => extern "malloc";

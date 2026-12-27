@@ -1,0 +1,10 @@
+var x: int = 1;
+fn twice(x: int): int { return x * 2; }
+fn main() {
+    io::out(twice(5));
+    if (true) { var x: int = 9; io::out(x); }
+    io::out(x);
+    x = 4;
+    io::out(x);
+    return;
+}

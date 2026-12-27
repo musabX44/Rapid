@@ -1,0 +1,9 @@
+fn main() {
+    var x: int = 7;
+    var p: int* = &x;
+    var pp: int** = &p;
+    var ppp: int*** = &pp;
+    io::out(***ppp);
+    var q: int*** = ppp + 1;
+    io::out(q == ppp + 1);
+}

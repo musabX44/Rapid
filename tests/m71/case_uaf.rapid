@@ -1,0 +1,2 @@
+use "std/std.rapid";
+fn main() { var p: int* = alloc(16); *p = 9; free(p); io::out(*p); }

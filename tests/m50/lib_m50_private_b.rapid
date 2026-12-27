@@ -1,0 +1,3 @@
+private const hidden: int = 100;
+var hidden2: int = 5;
+fn getB() { io::out(hidden); return; }

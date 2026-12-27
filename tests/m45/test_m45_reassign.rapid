@@ -1,0 +1,14 @@
+// A1: yeniden atama eski degeri serbest birakir; kaynak degismeden kalir.
+fn main() {
+    var a: list<int> = [1, 2];
+    var b: list<int> = a;
+    b = [9];
+    io::out(len(a));
+    io::out(len(b));
+    io::out(b[0]);
+    b = a;
+    push(b, 7);
+    io::out(len(a));
+    io::out(len(b));
+    return;
+}

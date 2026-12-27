@@ -1,0 +1,81 @@
+use "std/simd.rapid";
+
+// SIMD (AVX2/FMA) cekirdek dil ve kutuphane testi.
+// Hosted ve --baremetal-x64 hedeflerinde ayni sekilde kosar (libc kullanmaz).
+fn main() {
+    var a: double[] = [1.0, 2.0, 3.0, 4.0];
+    var b: double[] = [5.0, 6.0, 7.0, 8.0];
+    var c: double[] = [0.0, 0.0, 0.0, 0.0];
+    var x: f64x4 = simd::F64::Load(&a[0]);
+    var y: f64x4 = simd::F64::Load(&b[0]);
+    io::out(simd::F64::Sum(x + y));
+    io::out(simd::F64::Sum(y - x));
+    io::out(simd::F64::Sum(x * y));
+    io::out(simd::F64::Sum(x / x));
+    io::out(simd::F64::Sum(-x));
+    io::out(simd::F64::Sum(simd::F64::Splat(2.5)));
+    io::out(simd::F64::Sum(simd::F64::Set(1.0, 2.0, 3.0, 4.0)));
+    io::out(simd::F64::Sum(simd::F64::Sqrt(simd::F64::Set(4.0, 9.0, 16.0, 25.0))));
+    io::out(simd::F64::Sum(simd::F64::Abs(simd::F64::Splat(-2.0))));
+    io::out(simd::F64::Sum(simd::F64::Min(x, y)));
+    io::out(simd::F64::Sum(simd::F64::Max(x, y)));
+    io::out(simd::F64::Sum(simd::F64::Zero()));
+    var g: double = simd::F64::Get(x, 2);
+    io::out(g);
+    var p: f64x4 = simd::F64::Put(x, 0, 10.0);
+    io::out(simd::F64::Sum(p));
+    var z: f64x4 = x + y;
+    simd::F64::Store(&c[0], z);
+    io::out(c[2]);
+    var m: i64x4 = y > x;
+    var s: f64x4 = simd::F64::Select(m, y, x);
+    io::out(simd::F64::Sum(s));
+    io::out(simd::F64::Sum(simd::Fma::MulAdd(x, y, x)));
+    io::out(simd::F64::Sum(simd::Fma::MulSub(x, y, x)));
+
+    var fa: float[] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    var fx: f32x8 = simd::F32::Load(&fa[0]);
+    io::out(simd::F32::Sum(fx * fx));
+    io::out(simd::F32::Sum(fx + fx));
+    var fm: i32x8 = fx > simd::F32::Splat(4.0);
+    var fs: f32x8 = simd::F32::Select(fm, fx, simd::F32::Zero());
+    io::out(simd::F32::Sum(fs));
+    io::out(simd::F32::Sum(simd::Fma::MulAdd(fx, fx, fx)));
+
+    var ia: int32[] = [1, 2, 3, 4, 5, 6, 7, 8];
+    var ix: i32x8 = simd::I32::Load(&ia[0]);
+    io::out(simd::I32::Sum(ix + ix));
+    io::out(simd::I32::Sum(ix * ix));
+    io::out(simd::I32::Sum(ix - simd::I32::Splat(1)));
+    io::out(simd::I32::Sum(ix & simd::I32::Splat(3)));
+    io::out(simd::I32::Sum(ix | simd::I32::Splat(8)));
+    io::out(simd::I32::Sum(ix ^ simd::I32::Splat(1)));
+    io::out(simd::I32::Sum(ix << 1));
+    io::out(simd::I32::Sum(ix >> 1));
+    io::out(simd::I32::Get(ix, 5));
+    var im: i32x8 = ix == simd::I32::Splat(3);
+    io::out(simd::I32::Sum(simd::I32::Select(im, ix, simd::I32::Splat(-1))));
+    io::out(simd::I32::Sum(simd::I32::Abs(-ix)));
+
+    var la: int[] = [10, 20, 30, 40];
+    var lx: i64x4 = simd::I64::Load(&la[0]);
+    io::out(simd::I64::Sum(lx + simd::I64::Splat(1)));
+    io::out(simd::I64::Sum(simd::I64::Max(lx, simd::I64::Splat(25))));
+    io::out(simd::I64::Get(simd::I64::Put(lx, 1, 99), 1));
+    io::out(simd::I64::Sum(lx << 2));
+
+    var ua: uint32[] = [1, 2, 3, 4, 5, 6, 7, 8];
+    var ux: u32x8 = simd::U32::Load(&ua[0]);
+    io::out(simd::U32::Sum(ux + ux));
+    io::out(simd::U32::Sum(simd::U32::Min(ux, simd::U32::Splat(4))));
+
+    var bx: u8x32 = simd::U8::Splat(3);
+    bx = simd::U8::Put(bx, 0, 10);
+    io::out(simd::U8::Sum(bx));
+    io::out(simd::U8::Get(bx, 0));
+    io::out(simd::U8::Sum(bx + simd::U8::Splat(1)));
+    var bm: u8x32 = bx > simd::U8::Splat(5);
+    io::out(simd::U8::Sum(simd::U8::Select(bm, bx, simd::U8::Zero())));
+    io::out(simd::Info::HasAvx2());
+    io::out(simd::Info::HasFma());
+}

@@ -1,0 +1,59 @@
+// M66 uygulama testi: map + string + isaretci yuku. Gecici string anahtarlari,
+// guncelleme/silme/kopyalama, struct alan adresi ve kasitli olarak destroy
+// edilmeyen bir map (cikis temizligi sizdirmamali).
+use "std/map.rapid" as map;
+use "std/std.rapid";
+
+struct Entry { id: int; score: int; }
+
+var g_total: int = 0;
+
+fn add_score(slot: int*, v: int): int {
+    *slot = *slot + v;
+    g_total = g_total + v;
+    return *slot;
+}
+
+fn main() {
+    var m: map::StrIntMap = map::StrInt::New();
+    for (var i: int = 0; i < 40; i++) {
+        var k: string = "k" + toString(i);
+        m = map::StrInt::Set(m, k, (i * 7) % 13);
+    }
+    io::out(map::StrInt::Len(m));
+    for (var i: int = 0; i < 40; i = i + 3) {
+        var k: string = "k" + toString(i);
+        m = map::StrInt::Set(m, k, i * 2);
+    }
+    var total: int = 0;
+    for (var i: int = 0; i < 40; i++) {
+        var k: string = "k" + toString(i);
+        total = total + map::StrInt::Get(m, k);
+    }
+    io::out(total);
+    for (var i: int = 0; i < 40; i = i + 4) {
+        var k: string = "k" + toString(i);
+        m = map::StrInt::Remove(m, k);
+    }
+    io::out(map::StrInt::Len(m));
+    var c: map::StrIntMap = map::StrInt::Copy(m);
+    c = map::StrInt::Set(c, "extra", 777);
+    io::out(map::StrInt::Get(c, "extra"));
+    io::out(map::StrInt::Has(m, "extra"));
+    io::out(map::StrInt::Get(m, "k5"));
+
+    var e: Entry = Entry { id: 9, score: 10 };
+    var ep: int* = &e.score;
+    io::out(add_score(ep, 5));
+    io::out(e.score);
+    io::out(add_score(ep, 7));
+    io::out(e.score);
+    io::out(g_total);
+
+    var sm: map::StrStrMap = map::StrStr::New();
+    sm = map::StrStr::Set(sm, "ad", "rapid");
+    sm = map::StrStr::Set(sm, "konu", "bellek");
+    io::out(map::StrStr::Get(sm, "ad"));
+    io::out(map::StrStr::Len(sm));
+    // sm bilerek destroy edilmiyor: program sonu temizligi kapatmali.
+}

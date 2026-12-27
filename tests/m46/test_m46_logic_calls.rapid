@@ -1,0 +1,17 @@
+// A2: &&/|| dallarindaki cagri sonuclari dominans nedeniyle kayitsiz; yine de sizmaz.
+fn mk(n: int): list<int> {
+    var xs: list<int> = [];
+    var i: int = 0;
+    while (i < n) {
+        push(xs, i);
+        i++;
+    }
+    return xs;
+}
+fn main() {
+    var x: int = 0;
+    if (len(mk(0)) == 0 && len(mk(2)) == 2) { x = 1; }
+    if (len(mk(3)) == 0 || len(mk(1)) == 1) { x = x + 10; }
+    io::out(x);
+    return;
+}

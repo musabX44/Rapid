@@ -1,0 +1,42 @@
+// M66 uygulama testi: halka tampon. Sinirli alloc blok, mod ile sarmalama,
+// pointer uzerinden okuma/yazma, tasma sonrasi eski degerlerin silinmesi.
+use "std/std.rapid";
+
+fn ring_add(buf: int*, cap: int, head: int, count: int, val: int): int {
+    var idx: int = (head + count) % cap;
+    buf[idx] = val;
+    return val;
+}
+
+fn main() {
+    var cap: int = 7;
+    var buf: int* = alloc(cap * 8);
+    for (var i: int = 0; i < cap; i++) {
+        buf[i] = 0;
+    }
+    var head: int = 0;
+    var count: int = 0;
+    var sum: int = 0;
+    for (var k: int = 0; k < 30; k++) {
+        var val: int = k * 3 + 1;
+        if (count < cap) {
+            count = count + 1;
+            sum = sum + ring_add(buf, cap, head, count - 1, val);
+        } else {
+            var old: int = buf[head];
+            sum = sum - old + val;
+            buf[head] = val;
+            head = (head + 1) % cap;
+        }
+        if (k % 7 == 0) {
+            io::out(k);
+            io::out(sum);
+        }
+    }
+    for (var j: int = 0; j < count; j++) {
+        io::out(buf[(head + j) % cap]);
+    }
+    io::out(sum);
+    io::out(count);
+    free(buf);
+}

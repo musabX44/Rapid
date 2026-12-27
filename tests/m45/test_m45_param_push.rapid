@@ -1,0 +1,22 @@
+// A1: govdesinde degistirilen liste parametresi giriste kopyalanir; cagiranin
+// listesi yeniden tahsisten etkilenmez (eskiden cift serbest birakma).
+fn grow(xs: list<int>): int {
+    push(xs, 5);
+    push(xs, 6);
+    push(xs, 7);
+    return len(xs);
+}
+fn replace(xs: list<int>): list<int> {
+    xs = [42];
+    return xs;
+}
+fn main() {
+    var a: list<int> = [1, 2];
+    io::out(grow(a));
+    io::out(len(a));
+    io::out(a[0]);
+    var b: list<int> = replace(a);
+    io::out(b[0]);
+    io::out(len(a));
+    return;
+}

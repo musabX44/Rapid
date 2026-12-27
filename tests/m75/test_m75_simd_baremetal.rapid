@@ -1,0 +1,16 @@
+use "std/simd.rapid";
+
+// --baremetal-x64 SIMD testi: libc yok, yalniz io::out + vektor islemleri.
+// QEMU'da -cpu max (veya AVX2/FMA destekli CPU) gerekir.
+fn main() {
+    var a: double[] = [2.0, 4.0, 6.0, 8.0];
+    var x: f64x4 = simd::F64::Load(&a[0]);
+    var y: f64x4 = x * x + simd::F64::Splat(1.0);
+    io::out(simd::F64::Sum(y));
+    io::out(simd::F64::Sum(simd::Fma::MulAdd(x, x, simd::F64::Splat(1.0))));
+    var fm: i64x4 = x > simd::F64::Splat(4.0);
+    var fs: f64x4 = simd::F64::Select(fm, x, simd::F64::Zero());
+    io::out(simd::F64::Sum(fs));
+    io::out(simd::Info::HasAvx2());
+    io::out(simd::Info::HasFma());
+}

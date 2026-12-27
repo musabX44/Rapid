@@ -1,0 +1,8 @@
+/* Blok yorumlar: bos, tek satir, cok satir ve ic ice. */
+/**/
+fn main() {
+    /* orta */ io::out("ok"); /**/
+    /* ic ice /* yorum */ hala yorum */
+    io::out(42);
+    return;
+}

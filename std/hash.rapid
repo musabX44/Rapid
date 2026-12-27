@@ -1,0 +1,27 @@
+module hash;
+// std/hash.rapid — kod özeti (hash) yardımcıları.
+//
+// Kullanim: use "std/hash.rapid";
+//   hash::Md5("abc")        -> "900150983cd24fb0d6963f7d28e17f72"
+//   hash::Sha256("abc")     -> "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+//   hash::Md5Bytes(data)    -> list<byte> girdisi için
+//
+// Desteklenen algoritmalar: Md5, Sha1, Sha256, Sha512.
+
+extern fn rapidc_hash_md5(s: string): string;
+extern fn rapidc_hash_md5_bytes(xs: list<byte>): string;
+extern fn rapidc_hash_sha1(s: string): string;
+extern fn rapidc_hash_sha1_bytes(xs: list<byte>): string;
+extern fn rapidc_hash_sha256(s: string): string;
+extern fn rapidc_hash_sha256_bytes(xs: list<byte>): string;
+extern fn rapidc_hash_sha512(s: string): string;
+extern fn rapidc_hash_sha512_bytes(xs: list<byte>): string;
+
+fn Md5(s: string): string { return rapidc_hash_md5(s); }
+fn Md5Bytes(xs: list<byte>): string { return rapidc_hash_md5_bytes(xs); }
+fn Sha1(s: string): string { return rapidc_hash_sha1(s); }
+fn Sha1Bytes(xs: list<byte>): string { return rapidc_hash_sha1_bytes(xs); }
+fn Sha256(s: string): string { return rapidc_hash_sha256(s); }
+fn Sha256Bytes(xs: list<byte>): string { return rapidc_hash_sha256_bytes(xs); }
+fn Sha512(s: string): string { return rapidc_hash_sha512(s); }
+fn Sha512Bytes(xs: list<byte>): string { return rapidc_hash_sha512_bytes(xs); }

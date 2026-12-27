@@ -1,0 +1,39 @@
+// M63: transandantal libm (--baremetal dahil). Beklenen cikti glibc (gnu) ile
+// %.12g biciminde uretildi; bu hedefte 12 basamak tutmasi yeterlidir.
+link "m";
+extern fn printf(fmt: string, ...): int;
+extern fn exp(x: double): double;
+extern fn log(x: double): double;
+extern fn log2(x: double): double;
+extern fn log10(x: double): double;
+extern fn sin(x: double): double;
+extern fn cos(x: double): double;
+extern fn tan(x: double): double;
+extern fn atan(x: double): double;
+extern fn atan2(y: double, x: double): double;
+extern fn asin(x: double): double;
+extern fn acos(x: double): double;
+extern fn sinh(x: double): double;
+extern fn cosh(x: double): double;
+extern fn tanh(x: double): double;
+extern fn exp2(x: double): double;
+extern fn cbrt(x: double): double;
+extern fn hypot(x: double, y: double): double;
+extern fn fmod(x: double, y: double): double;
+extern fn pow(x: double, y: double): double;
+fn main() {
+    printf("exp %.12g %.12g %.12g\n", exp(1.0), exp(-20.0), exp(700.5));
+    printf("log %.12g %.12g %.12g\n", log(10.0), log(pow(10.0, -300.0)), log(0.5));
+    printf("log2 %.12g %.12g log10 %.12g %.12g\n", log2(1024.0), log2(10.0), log10(1000.0), log10(2.0));
+    printf("sin %.12g %.12g %.12g\n", sin(1.0), sin(100.0), sin(-3.0));
+    printf("cos %.12g %.12g %.12g\n", cos(1.0), cos(100.0), cos(-3.0));
+    printf("tan %.12g %.12g %.12g\n", tan(0.5), tan(1.5), tan(-2.0));
+    printf("atan %.12g %.12g %.12g\n", atan(1.0), atan(-0.3), atan(100.0));
+    printf("atan2 %.12g %.12g\n", atan2(1.0, -1.0), atan2(-2.0, -3.0));
+    printf("asin %.12g acos %.12g\n", asin(0.5), acos(0.5));
+    printf("sinh %.12g cosh %.12g tanh %.12g\n", sinh(1.0), cosh(1.0), tanh(0.5));
+    printf("exp2 %.12g cbrt %.12g %.12g\n", exp2(10.5), cbrt(27.0), cbrt(-2.0));
+    printf("hypot %.12g fmod %.12g %.12g\n", hypot(3.0, 4.0), fmod(10.5, 3.0), fmod(-7.0, 2.5));
+    printf("pow %.12g %.12g %.12g\n", pow(2.5, 1.5), pow(10.0, -2.5), pow(2.0, 10.0));
+    return;
+}

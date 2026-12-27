@@ -1,0 +1,8 @@
+use "lib_m50_struct_lib.rapid";
+fn main() {
+    record(3);
+    record(4);
+    io::out(shared.level);
+    io::out(len(log));
+    return;
+}

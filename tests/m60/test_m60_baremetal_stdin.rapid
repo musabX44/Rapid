@@ -1,0 +1,10 @@
+// M60 --baremetal: stdin (PL011 UART) okuma. Girdi test koşucusu tarafından
+// QEMU'nun seri portuna beslenir (test_m60_baremetal_stdin.input).
+fn main() {
+    var a: string = io::in();
+    var b: string = io::in();
+    io::out("satir1=" + a);
+    io::out("satir2=" + b);
+    io::out(toInt(b) * 2);
+    return;
+}

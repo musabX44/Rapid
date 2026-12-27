@@ -1,0 +1,29 @@
+// Deger semantigi: dilim/liste kopyalari birbirinden bagimsizdir.
+use "std/std.rapid";
+struct P { x: int; y: int; }
+fn bump(xs: int[]): void { xs[0] = xs[0] + 100; }
+fn bump_p(ps: P[]): void { ps[0].x = 50; }
+fn main() {
+    var a: int[] = [1, 2];
+    var b: int[] = a;
+    b[0] = 99;
+    io::out(a[0]); io::out(b[0]);          // 1 99
+    bump(b);
+    io::out(a[0]); io::out(b[0]);          // 1 199
+    var ps: P[] = [P{x: 1, y: 2}];
+    var qs: P[] = ps;
+    qs[0].x = 9;
+    io::out(ps[0].x); io::out(qs[0].x);    // 1 9
+    bump_p(qs);
+    io::out(ps[0].x); io::out(qs[0].x);    // 1 50
+    var l: list<int> = [1, 2];
+    var m: list<int> = l;
+    m[0] = 77;
+    push(m, 3);
+    io::out(l[0]); io::out(len(l));        // 1 2
+    io::out(m[0]); io::out(len(m));        // 77 3
+    var s: int[] = l;
+    l[0] = 44;
+    io::out(s[0]); io::out(l[0]);          // 1 44
+    return;
+}

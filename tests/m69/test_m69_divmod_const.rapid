@@ -1,0 +1,56 @@
+// M69: sabit bolenli / ve % hizli yolunun dogru sonuc testi (isaretli, sinir degerleri).
+
+fn md2(x: int): int { return x % 2; }
+
+fn dv2(x: int): int { return x / 2; }
+
+fn md3(x: int): int { return x % 3; }
+
+fn dv3(x: int): int { return x / 3; }
+
+fn md7(x: int): int { return x % 7; }
+
+fn dv7(x: int): int { return x / 7; }
+
+fn md1000(x: int): int { return x % 1000; }
+
+fn dv1000(x: int): int { return x / 1000; }
+
+fn md1000003(x: int): int { return x % 1000003; }
+
+fn dv1000003(x: int): int { return x / 1000003; }
+
+fn md4503599627370496(x: int): int { return x % 4503599627370496; }
+
+fn dv4503599627370496(x: int): int { return x / 4503599627370496; }
+
+fn show(x: int) {
+
+    io::out(md2(x)); io::out(dv2(x));
+
+    io::out(md3(x)); io::out(dv3(x));
+
+    io::out(md7(x)); io::out(dv7(x));
+
+    io::out(md1000(x)); io::out(dv1000(x));
+
+    io::out(md1000003(x)); io::out(dv1000003(x));
+
+    io::out(md4503599627370496(x)); io::out(dv4503599627370496(x));
+
+    return;
+}
+
+fn main() {
+
+    var vals: int[] = [0, 1, -1, 2, -2, 7, -7, 8, -8, 1000, -1000, 1000003, -1000003, 4503599627370495, 4503599627370496, 4503599627370497, -4503599627370496, 2147483647, -2147483648, 4611686018427387903, -4611686018427387904, 9223372036854775807, -9223372036854775807];
+
+    var i: int = 0;
+    while (i < len(vals)) { show(vals[i]); i++; }
+
+    var z: int = 0;
+    z = z - 9223372036854775807 - 1;
+    show(z);
+
+    return;
+}

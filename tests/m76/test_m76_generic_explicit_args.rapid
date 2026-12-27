@@ -1,0 +1,17 @@
+struct P { x: int; }
+
+fn max<T>(a: T, b: T): T {
+    if (a > b) { return a; }
+    return b;
+}
+fn id<T>(x: T): T { return x; }
+
+fn main() {
+    io::out(max::<int>(2, 9));
+    io::out(max::<double>(1.5, 2.5));
+    io::out(id::<string>("hi"));
+    io::out(max(4, 6));
+    var p: P = id::<P>(P{x: 5});
+    io::out(p.x);
+    return;
+}

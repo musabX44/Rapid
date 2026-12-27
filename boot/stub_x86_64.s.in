@@ -1,0 +1,79 @@
+# rapidc --baremetal-x64 onyukleyici (32-bit multiboot -> 64-bit long mode).
+# QEMU -kernel yalnizca 32-bit multiboot ELF kabul eder. Bu stub:
+#   1) 0x1000..0x3FFF'e kimlik eslemeli sayfa tablolari (ilk 1 GiB, 2 MiB sayfalar),
+#   2) PAE, EFER.LME, PG; GDT ile 64-bit kod segmenti,
+#   3) 64-bit ikiliyi (0x200000) dallanir.
+# 64-bit ikili (kernel64.bin) .payload bolumunde 0x200000'a yuklenir.
+
+    .set MB_MAGIC, 0x1BADB002
+    .set MB_FLAGS, 0
+
+    .section .multiboot, "a"
+    .align 4
+    .long MB_MAGIC, MB_FLAGS, -(MB_MAGIC + MB_FLAGS)
+
+    .section .text
+    .code32
+    .globl _mb_start
+_mb_start:
+    cli
+    movl $0x90000, %esp
+
+    # sayfa tablolari: PML4 0x1000, PDPT 0x2000, PD 0x3000 (3 sayfa temizle)
+    movl $0x1000, %edi
+    movl $3072, %ecx
+    xorl %eax, %eax
+    rep stosl
+    movl $0x2003, 0x1000          # PML4[0] -> PDPT, present|rw
+    movl $0x3003, 0x2000          # PDPT[0] -> PD, present|rw
+    xorl %ecx, %ecx
+1:  movl %ecx, %eax
+    shll $21, %eax
+    orl $0x83, %eax               # 2 MiB sayfa: present|rw|PS
+    movl %eax, 0x3000(,%ecx,8)
+    movl $0, 0x3004(,%ecx,8)
+    incl %ecx
+    cmpl $512, %ecx
+    jne 1b
+
+    movl $0x1000, %eax
+    movl %eax, %cr3
+    movl %cr4, %eax
+    orl $0x20, %eax               # PAE
+    movl %eax, %cr4
+    movl $0xC0000080, %ecx        # EFER
+    rdmsr
+    orl $0x100, %eax              # LME
+    wrmsr
+    movl %cr0, %eax
+    orl $0x80000001, %eax         # PG | PE
+    movl %eax, %cr0
+    lgdt gdt_ptr
+    ljmp $0x08, $_lm_entry
+
+    .code64
+_lm_entry:
+    movw $0x10, %ax
+    movw %ax, %ds
+    movw %ax, %es
+    movw %ax, %ss
+    movw %ax, %fs
+    movw %ax, %gs
+    movabsq $0x200000, %rax
+    jmp *%rax
+
+    .section .data
+    .align 8
+gdt:
+    .quad 0
+    .quad 0x00AF9A000000FFFF      # 64-bit kod
+    .quad 0x00CF92000000FFFF      # veri
+gdt_end:
+gdt_ptr:
+    .word gdt_end - gdt - 1
+    .long gdt
+
+    .section .payload, "a"
+    .globl _payload_start
+_payload_start:
+    .incbin "@KERNEL@"

@@ -1,0 +1,8 @@
+use "lib_m50_private_a.rapid";
+use "lib_m50_private_b.rapid";
+fn main() {
+    getA();
+    getB();
+    io::out(open_);
+    return;
+}

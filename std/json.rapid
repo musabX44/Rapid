@@ -1,0 +1,248 @@
+module json;
+// std/json.rapid — hafif JSON okuma/yazma yardimcilari (duz nesneler ve diziler).
+
+use "std/str.rapid" as str;
+
+private fn isSpace(c: int): bool {
+    return c == 32 || c == 9 || c == 10 || c == 13;
+}
+
+private fn findKey(s: string, key: string): int {
+    var needle: string = "\"" + key + "\"";
+    return str::IndexOf(s, needle);
+}
+
+private fn valueStart(s: string, key: string): int {
+    var pos: int = findKey(s, key);
+    if (pos < 0) { return -1; }
+    var i: int = pos + len(key) + 2;
+    while (i < len(s) && isSpace(s[i])) { i++; }
+    if (i >= len(s) || s[i] != 58) { return -1; } // ':'
+    i++;
+    while (i < len(s) && isSpace(s[i])) { i++; }
+    if (i >= len(s)) { return -1; }
+    return i;
+}
+
+fn Get__Has(s: string, key: string): bool {
+    return findKey(s, key) >= 0;
+}
+
+fn Get__Str(s: string, key: string): string {
+    var i: int = valueStart(s, key);
+    if (i < 0) { return ""; }
+    if (i >= len(s) || s[i] != 34) { return ""; } // '"'
+    i++;
+    var buf: string = "";
+    while (i < len(s) && s[i] != 34) {
+        if (s[i] == 92) { // backslash
+            i++;
+            if (i < len(s)) {
+                var esc: int = s[i];
+                if (esc == 110) { buf = buf + "\n"; }
+                else if (esc == 116) { buf = buf + "\t"; }
+                else if (esc == 114) { buf = buf + "\r"; }
+                else if (esc == 34) { buf = buf + "\""; }
+                else if (esc == 92) { buf = buf + "\\"; }
+                else { buf = buf + str::CharToStr(byte(esc)); }
+            }
+        } else {
+            buf = buf + str::CharToStr(byte(s[i]));
+        }
+        i++;
+    }
+    return buf;
+}
+
+fn Get__Int(s: string, key: string): int {
+    var i: int = valueStart(s, key);
+    if (i < 0) { return 0; }
+    var sign: int = 1;
+    if (i < len(s) && s[i] == 45) { sign = -1; i++; } // '-'
+    var num: int = 0;
+    var has: int = 0;
+    while (i < len(s) && s[i] >= 48 && s[i] <= 57) {
+        num = num * 10 + (s[i] - 48);
+        i++;
+        has = 1;
+    }
+    if (has == 0) { return 0; }
+    return num * sign;
+}
+
+fn Get__Double(s: string, key: string): double {
+    var i: int = valueStart(s, key);
+    if (i < 0) { return 0.0; }
+    var start: int = i;
+    var j: int = i;
+    while (j < len(s)) {
+        var c: int = s[j];
+        if ((c >= 48 && c <= 57) || c == 45 || c == 43 || c == 46 || c == 101 || c == 69) {
+            j++;
+        } else {
+            break;
+        }
+    }
+    if (j <= start) { return 0.0; }
+    var tok: string = str::Substr(s, start, j - start);
+    return toDouble(tok);
+}
+
+fn Get__Bool(s: string, key: string): bool {
+    var i: int = valueStart(s, key);
+    if (i < 0) { return false; }
+    if (i + 4 <= len(s) && s[i] == 116) { return true; } // true
+    return false;
+}
+
+// ---- arrays ---------------------------------------------------------------
+private fn arrayOpen(s: string, key: string): int {
+    var i: int = valueStart(s, key);
+    if (i < 0) { return -1; }
+    if (key == "" ) {
+        // treat s itself
+        i = 0;
+        while (i < len(s) && isSpace(s[i])) { i++; }
+    }
+    if (i >= len(s) || s[i] != 91) { return -1; } // '['
+    return i;
+}
+
+private fn matchClose(s: string, openIdx: int): int {
+    var depth: int = 0;
+    var j: int = openIdx;
+    while (j < len(s)) {
+        var c: int = s[j];
+        if (c == 34) {
+            j++;
+            while (j < len(s) && s[j] != 34) {
+                if (s[j] == 92) { j++; }
+                j++;
+            }
+        } else if (c == 91) {
+            depth++;
+        } else if (c == 93) {
+            depth--;
+            if (depth == 0) { return j; }
+        }
+        j++;
+    }
+    return -1;
+}
+
+fn Array__Len(s: string, key: string): int {
+    var oi: int = arrayOpen(s, key);
+    if (oi < 0) { return 0; }
+    var ci: int = matchClose(s, oi);
+    if (ci < 0) { return 0; }
+    var content: string = str::Substr(s, oi + 1, ci - (oi + 1));
+    // trim
+    var a: int = 0;
+    var b: int = len(content);
+    while (a < b && isSpace(content[a])) { a++; }
+    while (b > a && isSpace(content[b-1])) { b--; }
+    if (b <= a) { return 0; }
+    var cnt: int = 1;
+    var depth: int = 0;
+    var inStr: int = 0;
+    var k: int = a;
+    while (k < b) {
+        var c: int = content[k];
+        if (inStr == 1) {
+            if (c == 92) { k++; }
+            else if (c == 34) { inStr = 0; }
+        } else {
+            if (c == 34) { inStr = 1; }
+            else if (c == 91 || c == 123) { depth++; }
+            else if (c == 93 || c == 125) { depth--; }
+            else if (c == 44 && depth == 0) { cnt++; } // ','
+        }
+        k++;
+    }
+    return cnt;
+}
+
+fn Array__Get(s: string, key: string, idx: int): string {
+    var oi: int = arrayOpen(s, key);
+    if (oi < 0) { return ""; }
+    var ci: int = matchClose(s, oi);
+    if (ci < 0) { return ""; }
+    var content: string = str::Substr(s, oi + 1, ci - (oi + 1));
+    var a: int = 0;
+    var b: int = len(content);
+    while (a < b && isSpace(content[a])) { a++; }
+    while (b > a && isSpace(content[b-1])) { b--; }
+    if (b <= a) { return ""; }
+    var depth: int = 0;
+    var inStr: int = 0;
+    var start: int = a;
+    var cur: int = 0;
+    var k: int = a;
+    while (k < b) {
+        var c: int = content[k];
+        if (inStr == 1) {
+            if (c == 92) { k++; }
+            else if (c == 34) { inStr = 0; }
+        } else {
+            if (c == 34) { inStr = 1; }
+            else if (c == 91 || c == 123) { depth++; }
+            else if (c == 93 || c == 125) { depth--; }
+            else if (c == 44 && depth == 0) {
+                if (cur == idx) {
+                    // extract start..k
+                    var seg: string = str::Substr(content, start, k - start);
+                    // trim
+                    var x: int = 0; var y: int = len(seg);
+                    while (x < y && isSpace(seg[x])) { x++; }
+                    while (y > x && isSpace(seg[y-1])) { y--; }
+                    return str::Substr(seg, x, y - x);
+                }
+                cur++;
+                start = k + 1;
+                while (start < b && isSpace(content[start])) { start++; }
+            }
+        }
+        k++;
+    }
+    if (cur == idx) {
+        var seg: string = str::Substr(content, start, b - start);
+        var x: int = 0; var y: int = len(seg);
+        while (x < y && isSpace(seg[x])) { x++; }
+        while (y > x && isSpace(seg[y-1])) { y--; }
+        return str::Substr(seg, x, y - x);
+    }
+    return "";
+}
+
+// ---- stringify helpers -----------------------------------------------------
+fn Escape(s: string): string {
+    var r: string = "";
+    var i: int = 0;
+    while (i < len(s)) {
+        var c: int = s[i];
+        if (c == 34) { r = r + "\\\""; }
+        else if (c == 92) { r = r + "\\\\"; }
+        else if (c == 10) { r = r + "\n"; }
+        else if (c == 13) { r = r + "\r"; }
+        else if (c == 9) { r = r + "\t"; }
+        else { r = r + str::CharToStr(byte(c)); }
+        i++;
+    }
+    return r;
+}
+
+fn Quote(s: string): string {
+    return "\"" + Escape(s) + "\"";
+}
+
+fn Field(k: string, v: string): string {
+    return Quote(k) + ":" + v;
+}
+
+fn Object(body: string): string {
+    return "{" + body + "}";
+}
+
+fn Array(body: string): string {
+    return "[" + body + "]";
+}

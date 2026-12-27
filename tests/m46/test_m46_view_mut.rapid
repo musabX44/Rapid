@@ -1,0 +1,9 @@
+// D2 + A1: alias degistirilirse paylasim yerine kopya kullanilir.
+fn main() {
+    var a: list<int> = [1, 2];
+    var b: list<int> = a;
+    push(b, 3);
+    io::out(len(a));
+    io::out(len(b));
+    return;
+}

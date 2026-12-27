@@ -1,0 +1,23 @@
+use "std/std.rapid";
+fn dbl(x: int): int { return x * 2; }
+fn apply(f: fn(int): int, x: int): int { return f(x); }
+fn adder(n: int): fn(int): int { return fn(x: int): int => x + n; }
+fn main() {
+    var op: fn(int): int = dbl;
+    io::out(op(2));
+    io::out(apply(op, 5));
+    var base: int = 10;
+    var inc: fn(int): int = fn(x: int) => x + base;
+    base = 999;
+    io::out(inc(7));
+    var add5: fn(int): int = adder(5);
+    io::out(add5(100));
+    var k: int = 3;
+    var mul: fn(int, int): int = fn(a: int, b: int): int => (a + b) * k;
+    io::out(mul(2, 4));
+    var mut: int = 1;
+    var bump: fn(): int = fn(): int { mut = mut + 1; return mut; };
+    io::out(bump());
+    io::out(bump());
+    io::out(mut);
+}

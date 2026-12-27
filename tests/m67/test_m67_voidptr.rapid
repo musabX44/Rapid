@@ -1,0 +1,8 @@
+fn main() {
+    var p: void* = null;
+    io::out(p == null);
+    var x: int = 3;
+    p = &x;
+    var q: int* = p;
+    io::out(*q);
+}

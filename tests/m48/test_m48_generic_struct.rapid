@@ -1,0 +1,41 @@
+// Jenerik struct: Box<T>, Pair<A, B>. Her somut kullanim ayri bir struct olur
+// (monomorfizasyon). Sahiplik alanlara gore calisir: string ve liste alanlari.
+struct Box<T> { value: T; count: int; }
+struct Pair<A, B> { first: A; second: B; }
+struct Named<T> { label: string; item: T; }
+
+fn unbox(b: Box<int>): int {
+    return b.value + b.count;
+}
+fn rebox(b: Box<int>, k: int): Box<int> {
+    var r: Box<int> = Box::<int> { value: b.value * k, count: b.count };
+    return r;
+}
+fn make_named(s: string): Named<string> {
+    var n: Named<string> = Named::<string> { label: s + "!", item: s + "?" };
+    return n;
+}
+fn main() {
+    var a: Box<int> = Box::<int> { value: 40, count: 2 };
+    io::out(unbox(a));
+    var b: Box<int> = rebox(a, 3);
+    io::out(b.value);
+    io::out(b.count);
+    var p: Pair<int, string> = Pair::<int, string> { first: 7, second: "hi" };
+    io::out(p.first);
+    io::out(len(p.second));
+    var n: Box<Box<int> > = Box::<Box<int> > { value: Box::<int> { value: 5, count: 1 }, count: 9 };
+    io::out(n.value.value + n.count);
+    var m: Named<string> = make_named("ab");
+    io::out(len(m.label));
+    io::out(len(m.item));
+    var i: int = 0;
+    var total: int = 0;
+    while (i < 1000) {
+        var t: Named<string> = Named::<string> { label: "x" + "y", item: "z" };
+        total = total + len(t.label) + len(t.item);
+        i++;
+    }
+    io::out(total);
+    return;
+}

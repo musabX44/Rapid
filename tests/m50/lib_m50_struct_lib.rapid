@@ -1,0 +1,10 @@
+struct Cfg {
+    level: int;
+}
+var shared: Cfg;
+var log: list<int>;
+fn record(v: int) {
+    push(log, v);
+    shared.level = shared.level + v;
+    return;
+}

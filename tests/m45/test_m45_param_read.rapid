@@ -1,0 +1,17 @@
+// A1: liste parametresi odunctur; cagiranin listesi degismez, yerel kopya
+// yeniden atamada bagimsiz kalir.
+fn total(xs: list<int>): int {
+    var acc: int = 0;
+    var j: int = 0;
+    while (j < len(xs)) {
+        acc = acc + xs[j];
+        j++;
+    }
+    return acc;
+}
+fn main() {
+    var a: list<int> = [5, 6, 7];
+    io::out(total(a));
+    io::out(len(a));
+    return;
+}

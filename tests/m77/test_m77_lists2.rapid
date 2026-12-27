@@ -1,0 +1,66 @@
+use "std/std.rapid";
+
+struct P { x: int; y: int; }
+struct Bag { name: string; nums: list<float>; }
+
+var gfl: list<float> = [1.0];
+var gst: list<string> = ["a"];
+
+fn sumF(xs: list<float>): float {
+    var s: float = 0.0;
+    for (v in xs) { s = s + v; }
+    return s;
+}
+
+fn mkF(x: float): list<float> {
+    var r: list<float> = [];
+    push(r, x);
+    push(r, x + 1.0);
+    return r;
+}
+
+fn pickP(xs: list<P>, i: int): int {
+    return xs[i].y;
+}
+
+fn catCount(xs: list<string>): int {
+    push(xs, "z");
+    return len(xs);
+}
+
+fn main() {
+    var a: list<float> = mkF(2.0);
+    io::out(len(a));
+    io::out(sumF(a));
+    var b: list<P> = [P{x: 1, y: 5}, P{x: 2, y: 9}];
+    io::out(pickP(b, 1));
+    var c: list<string> = ["q"];
+    io::out(catCount(c));
+    io::out(len(c));
+    io::out(c[0]);
+
+    gfl = [4.0, 5.0];
+    io::out(len(gfl));
+    io::out(gfl[1]);
+    gfl = mkF(7.0);
+    io::out(len(gfl));
+    io::out(gfl[0]);
+    gst = ["p", "q", "r"];
+    io::out(gst[2]);
+    var sc: list<string> = listCopy(gst);
+    push(sc, "s");
+    io::out(len(gst));
+    io::out(len(sc));
+
+    var dlist: list<double> = [1.25, 2.5];
+    var dsum: double = 0.0;
+    for (dv in dlist) { dsum = dsum + dv; }
+    io::out(dsum);
+
+    var bag: Bag = Bag{name: "bb", nums: [1.5]};
+    push(bag.nums, 2.5);
+    io::out(bag.name);
+    io::out(len(bag.nums));
+    io::out(bag.nums[1]);
+    return;
+}

@@ -1,0 +1,96 @@
+# rapidc Windows (MinGW-w64) derleme dosyasi.
+# MSYS2 bash icinden calistirin:
+#   pacman -S make flex bison mingw-w64-x86-64-clang
+#   make -f Makefile.win
+# Linux'a ozel hedefler (-target musl, --freestanding, --baremetal-x64)
+# bu dosyada yoktur; calisan rapidc.exe bunlari acik bir hatayla reddeder.
+
+# Bazi kurulumlarda make, native MinGW araclarini cagirirken TMP/TEMP'i bos
+# gecirir; gcc/clang da gecici dosya icin C:\Windows'a dusup hata verir.
+# Bos ise gecici dizini Windows yoluna cevirip export ediyoruz.
+TMP_WIN := $(shell cygpath -w /tmp 2>/dev/null)
+ifeq ($(strip $(TMP)),)
+export TMP := $(TMP_WIN)
+endif
+ifeq ($(strip $(TEMP)),)
+export TEMP := $(TMP_WIN)
+endif
+
+CC ?= clang
+CFLAGS = -Wall -Wextra -g -Isrc -Ibuild
+OWN_CFLAGS = $(CFLAGS) -Werror
+SRC = src
+OBJ = build
+HDRS = $(wildcard $(SRC)/*.h)
+
+LLVM_CC ?= clang
+LLVM_CC_OK = $(shell command -v $(LLVM_CC) >/dev/null 2>&1 && echo y)
+LLVM_RUNTIME = $(if $(LLVM_CC_OK),runtime-llvm.ll)
+
+all: rapidc.exe runtime.o $(LLVM_RUNTIME)
+
+$(OBJ):
+	mkdir -p $(OBJ)
+
+$(OBJ)/lexer.yy.c: $(SRC)/lexer.l $(OBJ)/parser.tab.h | $(OBJ)
+	flex -o $(OBJ)/lexer.yy.c $(SRC)/lexer.l
+
+$(OBJ)/parser.tab.c $(OBJ)/parser.tab.h: $(SRC)/parser.y | $(OBJ)
+	bison -d -o $(OBJ)/parser.tab.c $(SRC)/parser.y
+
+$(OBJ)/main.o: $(SRC)/main.c $(SRC)/ast.h $(SRC)/semantic.h $(SRC)/codegen_llvm.h $(SRC)/module.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/main.c
+
+$(OBJ)/ast.o: $(SRC)/ast.c $(SRC)/ast.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/ast.c
+
+$(OBJ)/semantic.o: $(SRC)/semantic.c $(SRC)/semantic.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/semantic.c
+
+$(OBJ)/var_struct_map.o: $(SRC)/var_struct_map.c $(SRC)/var_struct_map.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/var_struct_map.c
+
+$(OBJ)/mem.o: $(SRC)/mem.c $(SRC)/mem.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/mem.c
+
+$(OBJ)/module.o: $(SRC)/module.c $(SRC)/module.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/module.c
+
+$(OBJ)/ffi_check.o: $(SRC)/ffi_check.c $(SRC)/ffi_check.h $(SRC)/ast.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/ffi_check.c
+
+$(OBJ)/cheader.o: $(SRC)/cheader.c $(SRC)/ast.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/cheader.c
+
+$(OBJ)/llvmgen.o: $(SRC)/llvmgen.c $(SRC)/llvmgen.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/llvmgen.c
+
+$(OBJ)/codegen_llvm.o: $(SRC)/codegen_llvm.c $(SRC)/codegen_llvm.h $(SRC)/llvmgen.h $(HDRS) | $(OBJ)
+	$(CC) $(OWN_CFLAGS) -c -o $@ $(SRC)/codegen_llvm.c
+
+$(OBJ)/parser.tab.o: $(OBJ)/parser.tab.c $(HDRS)
+	$(CC) $(CFLAGS) -c -o $@ $(OBJ)/parser.tab.c
+
+$(OBJ)/lexer.yy.o: $(OBJ)/lexer.yy.c $(HDRS)
+	$(CC) $(CFLAGS) -c -o $@ $(OBJ)/lexer.yy.c
+
+COMPILER_OBJS = $(addprefix $(OBJ)/,main.o ast.o semantic.o codegen_llvm.o llvmgen.o mem.o var_struct_map.o module.o cheader.o parser.tab.o lexer.yy.o)
+
+rapidc.exe: $(COMPILER_OBJS)
+	$(CC) $(CFLAGS) -o rapidc.exe $(COMPILER_OBJS)
+
+# Programlara linklenen runtime. main.c bunu rapidc.exe'nin yaninda arar.
+runtime.o: $(SRC)/runtime.c
+	$(CC) $(OWN_CFLAGS) -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -O2 -ffunction-sections -fdata-sections -c -o runtime.o $(SRC)/runtime.c
+
+runtime-llvm.ll: $(SRC)/runtime.c
+	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
+
+rapid: rapidc.exe
+	./rapidc.exe tools/rapid/rapid.rapid -o tools/rapid/rapid.exe
+
+clean:
+	rm -f rapidc.exe runtime.o runtime-llvm.ll tools/rapid/rapid.exe
+	rm -rf $(OBJ)
+
+.PHONY: all clean

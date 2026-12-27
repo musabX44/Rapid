@@ -1,0 +1,10 @@
+fn bad(): !int { fail error::Empty; }
+fn good(): !int { return 11; }
+
+fn main() {
+    var code: int = bad() catch |e| e;
+    io::out(code);
+    io::out(errname(code));
+    io::out(good() catch |e| e);
+    return;
+}

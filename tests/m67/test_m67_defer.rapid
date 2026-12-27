@@ -1,0 +1,15 @@
+fn f(): int {
+    defer { io::out(1); }
+    io::out(2);
+    return 3;
+}
+fn main() {
+    var i: int = 0;
+    while (i < 2) {
+        i = i + 1;
+        defer { io::out(9); }
+        if (i == 1) { continue; }
+        io::out(i);
+    }
+    io::out(f());
+}

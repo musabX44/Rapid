@@ -1,0 +1,24 @@
+// M68: hizli sinir denetimi (satir ici karsilastirma) dogru sonucu korur.
+// Liste, dilim ve string indeksleme; dongu icinde dinamik indeks.
+fn main() {
+    var xs: list<int> = [10, 20, 30, 40];
+    var sl: int[] = [1, 2, 3, 4, 5];
+    var s: string = "rapid";
+    var total: int = 0;
+    var i: int = 0;
+    while (i < len(xs)) {
+        total = total + xs[i] + sl[i % 5];
+        i++;
+    }
+    var j: int = 0;
+    while (j < len(s)) {
+        total = total + s[j];
+        j++;
+    }
+    io::out(total);
+    io::out(xs[0]);
+    io::out(sl[4]);
+    io::out(s[4] == 100);
+    io::out(s[len(s)] == 0);
+    return;
+}

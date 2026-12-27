@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Launcher for the Rapid package manager (compiled from tools/rapid/rapid.rapid).
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BIN="$DIR/tools/rapid/rapid.exe"
+if [ ! -x "$BIN" ] && [ -x "$DIR/tools/rapid/rapid" ]; then
+    BIN="$DIR/tools/rapid/rapid"
+fi
+if [ ! -e "$BIN" ]; then
+    echo "rapid: binary not found; build with: cd \"$DIR\" && make rapid" >&2
+    exit 1
+fi
+exec "$BIN" "$@"

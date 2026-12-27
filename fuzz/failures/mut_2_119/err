@@ -1,0 +1,125 @@
+=================================================================
+==50056==ERROR: AddressSanitizer: stack-use-after-scope on address 0x7ea4370481a0 at pc 0x7ea43956ca6a bp 0x7ed77e067900 sp 0x7ed77e067078
+READ of size 5 at 0x7ea4370481a0 thread T0
+    #0 0x7ea43956ca69 in printf_common ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:563
+    #1 0x7ea43959944b in vfprintf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1648
+    #2 0x7ea43959b2bb in fprintf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1705
+    #3 0x55a59450fa9e in gen_stmt_inner /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:3706
+    #4 0x55a59450988a in gen_stmt /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:3407
+    #5 0x55a594527b15 in gen_function /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:4916
+    #6 0x55a59452cc2b in codegen_emit /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:5104
+    #7 0x55a59448509a in main /workspace/chats/2be6f3816a4362827d265601/rapidc/src/main.c:419
+    #8 0x7ea438ccc1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #9 0x7ea438ccc28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #10 0x55a594480d64 in _start (/workspace/chats/2be6f3816a4362827d265601/rapidc/rapidc-asan+0x1b6d64) (BuildId: b4935837c68ffd39dc6cecf015b4315bdea907a2)
+
+Address 0x7ea4370481a0 is located in stack of thread T0 at offset 416 in frame
+    #0 0x55a59450b7ea in gen_stmt_inner /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:3529
+
+  This frame has 71 object(s):
+    [32, 64) 'basebuf' (line 3558)
+    [96, 128) 'argbuf' (line 3584)
+    [160, 192) 'argbuf' (line 3608)
+    [224, 256) 'slb' (line 3674)
+    [288, 320) 'lobuf' (line 3684)
+    [352, 384) 'sob' (line 3684)
+    [416, 448) 'nvb' (line 3693) <== Memory access at offset 416 is inside this variable
+    [480, 512) 'argbuf' (line 3721)
+    [544, 576) 'argbuf' (line 3729)
+    [608, 640) 'rsb' (line 3740)
+    [672, 704) 'rshell' (line 3740)
+    [736, 768) 'rcbuf' (line 3756)
+    [800, 832) 'rnb' (line 3811)
+    [864, 896) 'argbuf' (line 3826)
+    [928, 960) 'condbuf' (line 3855)
+    [992, 1024) 'dstbuf' (line 3913)
+    [1056, 1088) 'svb' (line 3924)
+    [1120, 1152) 'sob2' (line 3924)
+    [1184, 1216) 'lvbuf' (line 3935)
+    [1248, 1280) 'nbuf' (line 3939)
+    [1312, 1344) 'lvbuf' (line 3954)
+    [1376, 1408) 'nbuf' (line 3958)
+    [1440, 1472) 'valbuf' (line 3972)
+    [1504, 1536) 'dstbuf' (line 4000)
+    [1568, 1600) 'nvb' (line 4037)
+    [1632, 1664) 'arrbuf' (line 4049)
+    [1696, 1728) 'idxbuf' (line 4049)
+    [1760, 1792) 'valbuf' (line 4049)
+    [1824, 1856) 'sownbuf' (line 4049)
+    [1888, 1920) 'ptr_addr_pre' (line 4053)
+    [1952, 1984) 'addrbuf' (line 4085)
+    [2016, 2048) 'addrbuf' (line 4092)
+    [2080, 2112) 'cbuf' (line 4095)
+    [2144, 2176) 'addrbuf' (line 4114)
+    [2208, 2240) 'addrbuf' (line 4142)
+    [2272, 2304) 'targbuf' (line 4153)
+    [2336, 2368) 'valbuf' (line 4153)
+    [2400, 2432) 'pchk' (line 4153)
+    [2464, 2496) 'bb1' (line 4213)
+    [2528, 2560) 'vb1' (line 4213)
+    [2592, 2624) 'sb1' (line 4213)
+    [2656, 2688) 'bcopy1' (line 4215)
+    [2720, 2752) 'bb0' (line 4242)
+    [2784, 2816) 'vb0' (line 4242)
+    [2848, 2880) 'nb0' (line 4242)
+    [2912, 2944) 'bcopy' (line 4244)
+    [2976, 3008) 'bbuf' (line 4279)
+    [3040, 3072) 'valbuf' (line 4279)
+    [3104, 3136) 'addrbuf' (line 4286)
+    [3168, 3200) 'tb2' (line 4338)
+    [3232, 3264) 'nb2' (line 4338)
+    [3296, 3328) 'tb' (line 4347)
+    [3360, 3392) 'snb' (line 4347)
+    [3424, 3456) 'tb3' (line 4379)
+    [3488, 3520) 'nb3' (line 4379)
+    [3552, 3584) 'dtb' (line 4388)
+    [3616, 3648) 'dnb' (line 4388)
+    [3680, 3712) 'subjbuf' (line 4396)
+    [3744, 3776) 'abuf' (line 4445)
+    [3808, 3840) 'vbuf' (line 4447)
+    [3872, 3904) 'condbuf' (line 4472)
+    [3936, 3968) 'condbuf' (line 4524)
+    [4000, 4032) 'condbuf' (line 4542)
+    [4064, 4096) 'arrbuf' (line 4569)
+    [4128, 4160) 'lenbuf' (line 4579)
+    [4192, 4224) 'idxvalbuf' (line 4623)
+    [4256, 4288) 'addrbuf' (line 4623)
+    [4320, 4352) 'arrvalbuf' (line 4625)
+    [4384, 4416) 'subjbuf' (line 4701)
+    [4448, 4480) 'valbuf' (line 4727)
+    [4512, 4576) 'fn' (line 4434)
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-use-after-scope ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:563 in printf_common
+Shadow bytes around the buggy address:
+  0x7ea437047f00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ea437047f80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ea437048000: f1 f1 f1 f1 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048080: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048100: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+=>0x7ea437048180: f2 f2 f2 f2[f8]f8 f8 f8 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048200: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048280: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048300: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048380: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7ea437048400: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==50056==ABORTING

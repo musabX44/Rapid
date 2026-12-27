@@ -1,0 +1,22 @@
+// M33->M35: bu testin ORIJINAL AMACI (M33 BUG_REPORT'taki eksiklik) artik
+// yapisal olarak imkansiz: fixed-size int[] fonksiyon parametresi diye bir
+// sey core'da hic yok (M35'te tum TYPE_ARRAY kaldirildi), o yuzden "len()
+// parametrede length bilmiyor" hatasi da olusamaz. Eski array kutuphanesinin
+// (kaldirildi) Array'i struct oldugundan (deger olarak gecilir) uzunluk HER ZAMAN
+// parametreyle birlikte tasinir - orijinal M33 bug'i kok itibariyle
+// yeniden ortaya cikamaz. Asagidaki, artik gecerli ve calisan (hata
+// VERMEYEN) bir "array parametrede de len() dogru calisir" testidir.
+// Beklenen cikti: 5
+use "std/vec.rapid" as vec;
+
+fn arrlen(xs: vec::IntVec): int {
+    return vec::Int::Len(xs);
+}
+
+fn main() {
+    var a: vec::IntVec = vec::Int::New(5);
+    var n: int = arrlen(a);
+    io::out(n);
+    vec::Int::Free(a);
+    return;
+}

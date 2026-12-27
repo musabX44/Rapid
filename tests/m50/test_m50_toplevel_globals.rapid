@@ -1,0 +1,28 @@
+var counter: int = 5;
+const LIMIT: int = -3;
+var ratio: double = 1.5;
+var flag: bool = true;
+var small: float = 2.25;
+var zero: int;
+var b: byte = 'A';
+
+fn bump() {
+    counter = counter + 10;
+    counter++;
+    zero--;
+    return;
+}
+
+fn main() {
+    io::out(counter);
+    bump();
+    io::out(counter);
+    io::out(LIMIT);
+    io::out(zero);
+    ratio = ratio * 2.0;
+    io::out(ratio);
+    io::out(flag);
+    io::out(small);
+    io::out(b);
+    return;
+}

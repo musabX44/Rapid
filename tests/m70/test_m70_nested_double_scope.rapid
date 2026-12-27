@@ -1,0 +1,15 @@
+// Regresyon: ic ice for govdesinde tanimlanan double/float yerel degisken
+// LocalTable'a eklenmeli; aksi halde atamasi `l` sinifinda uretilip QBE'de
+// "temporary %v_... is assigned with multiple types" hatasina yol acar.
+use "std/std.rapid";
+fn main() {
+    var sum: double = 0.0;
+    for (var i: int = 0; i < 3; i++) {
+        for (var j: int = 0; j < 4; j++) {
+            var zi: double = 0.0;
+            zi = zi + 1.5;
+            sum = sum + zi;
+        }
+    }
+    io::out(toInt(sum * 10.0));
+}

@@ -1,0 +1,14 @@
+enum Shape { Circle(double), Rect(double, double), Point }
+fn area(s: Shape): double {
+    match (s) {
+        Shape::Circle(r) => { return 3.0 * r * r; }
+        Shape::Rect(w, h) => { return w * h; }
+        Shape::Point => { return 0.0; }
+    }
+    return 0.0;
+}
+fn main() {
+    io::out(area(Shape::Circle(2.0)));
+    io::out(area(Shape::Rect(3.0, 4.0)));
+    io::out(area(Shape::Point));
+}

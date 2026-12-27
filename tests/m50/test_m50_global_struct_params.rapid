@@ -1,0 +1,34 @@
+struct Box {
+    w: int;
+    h: int;
+}
+var cfg: Box;
+var items: list<int>;
+
+fn area(b: Box): int {
+    return b.w * b.h;
+}
+
+fn sumItems(xs: list<int>): int {
+    var total: int = 0;
+    var i: int = 0;
+    while (i < len(xs)) { total = total + xs[i]; i++; }
+    return total;
+}
+
+fn main() {
+    cfg = Box{w: 2, h: 5};
+    io::out(area(cfg));
+    push(items, 4);
+    push(items, 9);
+    io::out(sumItems(items));
+    if (true) {
+        var items: list<int> = [100];
+        io::out(items[0]);
+    }
+    io::out(len(items));
+    var copyB: Box = cfg;
+    copyB.w = 99;
+    io::out(cfg.w);
+    return;
+}

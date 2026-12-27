@@ -1,0 +1,8 @@
+use "lib_m50_globals.rapid";
+fn main() {
+    bumpShared();
+    io::out(shared);
+    shared = 1;
+    io::out(shared);
+    return;
+}

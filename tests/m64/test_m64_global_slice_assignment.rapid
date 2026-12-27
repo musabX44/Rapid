@@ -1,0 +1,29 @@
+use "std/std.rapid";
+
+struct Point { x: int; y: int; }
+var g: Point[] = [Point{x: 1, y: 2}];
+
+fn make(): Point[] {
+    return [Point{x: 7, y: 8}, Point{x: 9, y: 10}];
+}
+
+fn main() {
+    if (true) {
+        var h: Point[] = [Point{x: 30, y: 40}];
+        g = h;
+        h[0].x = 99;
+    }
+    io::out(len(g));
+    io::out(g[0].x);
+    io::out(g[0].y);
+    g = g;
+    io::out(g[0].x);
+    g = make();
+    io::out(len(g));
+    io::out(g[1].x);
+    g = [];
+    io::out(len(g));
+    var h2: Point[] = [Point{x: 5, y: 6}];
+    g = h2;
+    io::out(g[0].x);
+}

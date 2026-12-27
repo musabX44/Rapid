@@ -1,0 +1,17 @@
+// M35-arraylib: temel array:: kutuphanesi testi (new/get/set/len/push/sum).
+// Beklenen cikti: 20 | 4 | 5 | 164   (M36: 64 yazıyordu, dogrusu 164: 10+20+5+30+99)
+use "std/vec.rapid" as vec;
+
+fn main() {
+    var a: vec::IntVec = vec::Int::New(4);
+    vec::Int::Set(a, 0, 10);
+    vec::Int::Set(a, 1, 20);
+    vec::Int::Set(a, 2, 5);
+    vec::Int::Set(a, 3, 30);
+    io::out(vec::Int::Get(a, 1));
+    io::out(vec::Int::Len(a));
+    a = vec::Int::Push(a, 99);
+    io::out(vec::Int::Len(a));
+    io::out(vec::Int::Sum(a));
+    vec::Int::Free(a);
+}

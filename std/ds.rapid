@@ -1,0 +1,178 @@
+module ds;
+// std/ds.rapid — temel veri yapilari: Queue (FIFO), Set, Stack (LIFO).
+// Depolama icin vec::Int::* kullanilir.
+//
+// Kullanim:
+//     use "std/ds.rapid";
+//     var q: ds::Queue = ds::Queue::New();
+//     q = ds::Queue::Push(q, 1);
+
+use "std/vec.rapid" as vec;
+extern fn rapidc_bounds_check(idx: int, cnt: int, ctx: string): void;
+
+// =====================================================================
+//                        ds::Queue::*  (FIFO)
+// =====================================================================
+struct Queue {
+    cells: vec::IntVec;
+    head: int;
+}
+
+fn Queue__New(): Queue {
+    var q: Queue;
+    q.cells = vec::Int::WithCap(8);
+    q.head = 0;
+    return q;
+}
+
+fn Queue__Push(q: Queue, v: int): Queue {
+    q.cells = vec::Int::Push(q.cells, v);
+    return q;
+}
+
+fn Queue__Front(q: Queue): int {
+    var n: int = vec::Int::Len(q.cells);
+    rapidc_bounds_check(q.head, n, "ds::Queue::Front");
+    return vec::Int::Get(q.cells, q.head);
+}
+
+fn Queue__Pop(q: Queue): Queue {
+    var n: int = vec::Int::Len(q.cells);
+    rapidc_bounds_check(q.head, n, "ds::Queue::Pop");
+    q.head = q.head + 1;
+    return q;
+}
+
+fn Queue__Len(q: Queue): int {
+    var n: int = vec::Int::Len(q.cells) - q.head;
+    if (n < 0) { return 0; }
+    return n;
+}
+
+fn Queue__Empty(q: Queue): bool { return ds::Queue::Len(q) == 0; }
+
+fn Queue__Clear(q: Queue): Queue {
+    q.cells = vec::Int::Clear(q.cells);
+    q.head = 0;
+    return q;
+}
+
+fn Queue__Free(q: Queue) {
+    vec::Int::Free(q.cells);
+}
+
+// =====================================================================
+//                        ds::Set::*  (benzersiz int kumesi)
+// =====================================================================
+struct Set {
+    cells: vec::IntVec;
+}
+
+fn Set__New(): Set {
+    var s: Set;
+    s.cells = vec::Int::WithCap(8);
+    return s;
+}
+
+fn Set__Has(s: Set, v: int): bool {
+    return vec::Int::Contains(s.cells, v);
+}
+
+fn Set__Add(s: Set, v: int): Set {
+    if (vec::Int::Contains(s.cells, v)) { return s; }
+    s.cells = vec::Int::Push(s.cells, v);
+    return s;
+}
+
+fn Set__Remove(s: Set, v: int): Set {
+    var i: int = vec::Int::IndexOf(s.cells, v);
+    if (i < 0) { return s; }
+    s.cells = vec::Int::RemoveAt(s.cells, i);
+    return s;
+}
+
+fn Set__Len(s: Set): int { return vec::Int::Len(s.cells); }
+fn Set__Empty(s: Set): bool { return vec::Int::IsEmpty(s.cells); }
+
+fn Set__At(s: Set, i: int): int {
+    rapidc_bounds_check(i, vec::Int::Len(s.cells), "ds::Set::At");
+    return vec::Int::Get(s.cells, i);
+}
+
+fn Set__Clear(s: Set): Set {
+    s.cells = vec::Int::Clear(s.cells);
+    return s;
+}
+
+fn Set__Union(a: Set, b: Set): Set {
+    var out: Set = ds::Set::New();
+    var i: int = 0;
+    while (i < vec::Int::Len(a.cells)) {
+        out = ds::Set::Add(out, vec::Int::Get(a.cells, i));
+        i++;
+    }
+    i = 0;
+    while (i < vec::Int::Len(b.cells)) {
+        out = ds::Set::Add(out, vec::Int::Get(b.cells, i));
+        i++;
+    }
+    return out;
+}
+
+fn Set__Intersect(a: Set, b: Set): Set {
+    var out: Set = ds::Set::New();
+    var i: int = 0;
+    while (i < vec::Int::Len(a.cells)) {
+        var v: int = vec::Int::Get(a.cells, i);
+        if (ds::Set::Has(b, v)) { out = ds::Set::Add(out, v); }
+        i++;
+    }
+    return out;
+}
+
+fn Set__Free(s: Set) {
+    vec::Int::Free(s.cells);
+}
+
+// =====================================================================
+//                        ds::Stack::*  (LIFO)
+// =====================================================================
+struct Stack {
+    cells: vec::IntVec;
+}
+
+fn Stack__New(): Stack {
+    var s: Stack;
+    s.cells = vec::Int::WithCap(8);
+    return s;
+}
+
+fn Stack__Push(s: Stack, v: int): Stack {
+    s.cells = vec::Int::Push(s.cells, v);
+    return s;
+}
+
+fn Stack__Top(s: Stack): int {
+    var n: int = vec::Int::Len(s.cells);
+    rapidc_bounds_check(n - 1, n, "ds::Stack::Top");
+    return vec::Int::Get(s.cells, n - 1);
+}
+
+fn Stack__Pop(s: Stack): Stack {
+    var n: int = vec::Int::Len(s.cells);
+    rapidc_bounds_check(n - 1, n, "ds::Stack::Pop");
+    s.cells = vec::Int::Pop(s.cells);
+    return s;
+}
+
+fn Stack__Len(s: Stack): int { return vec::Int::Len(s.cells); }
+fn Stack__Empty(s: Stack): bool { return vec::Int::IsEmpty(s.cells); }
+
+fn Stack__Clear(s: Stack): Stack {
+    s.cells = vec::Int::Clear(s.cells);
+    return s;
+}
+
+fn Stack__Free(s: Stack) {
+    vec::Int::Free(s.cells);
+}

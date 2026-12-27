@@ -1,0 +1,14 @@
+fn main() {
+    var a: int8 = 127;
+    a = a + 1;
+    io::out(a);                 // -128
+    var u: uint8 = 255;
+    u = u + 1;
+    io::out(u);                 // 0
+    var i: int32 = 2147483647;
+    i = i + 1;
+    io::out(i);                 // -2147483648
+    var big: uint64 = 18446744073709551615;
+    io::out(big);               // 18446744073709551615
+    return;
+}

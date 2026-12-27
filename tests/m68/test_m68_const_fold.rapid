@@ -1,0 +1,21 @@
+// M68: derleme zamani sabit katlama - tamsayi aritmetigi, kaydirma,
+// bolme/kalan, karsilastirma, birli eksi ve dar tip kirpma.
+fn main() {
+    io::out(2 + 3 * 4);              // 14
+    io::out(100 / 7);                // 14
+    io::out(100 % 7);                // 2
+    io::out(1 << 4);                 // 16
+    io::out(1 << 70);                // 0
+    var n: int = -8;
+    io::out(n >> 1);                 // -4
+    io::out((0 - 8) >> 70);          // -1
+    var v: uint64 = 18446744073709551615;
+    io::out(v >> 60);                // 15
+    io::out(2 + 3 < 4 + 5);          // 1
+    io::out(7 == 7);                 // 1
+    io::out(7 != 7);                 // 0
+    io::out(-5 + 10);                // 5
+    io::out(int8(100 + 100));        // -56
+    io::out(1000 * 1000 * 1000);     // 1000000000
+    return;
+}

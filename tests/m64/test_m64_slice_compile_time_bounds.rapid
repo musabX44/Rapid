@@ -1,0 +1,12 @@
+use "std/std.rapid";
+fn main() {
+    var a: int[] = [10, 20, 30];
+    io::out(a[0]);
+    io::out(a[2]);
+    var b: int[] = a;
+    io::out(b[1]);
+    var i: int = 1;
+    io::out(a[i]);
+    io::out(len(a));
+    for (v in a) { io::out(v); }
+}

@@ -1,0 +1,8 @@
+// examples/sqlite_demo.rapid — libsqlite3 surumunu header + link ile okur.
+// Derleme: sistemde libsqlite3-dev kurulu olmalidir.
+use "../ffi/sqlite3.rapid";
+fn main() {
+    io::out(sqlite3_libversion());
+    io::out(std::Conv::ToInt(sqlite3_libversion_number()));
+    return;
+}

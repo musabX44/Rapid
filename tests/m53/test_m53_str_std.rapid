@@ -1,0 +1,25 @@
+use "std/str.rapid";
+fn main() {
+    io::out(str::Substr("hello world", 6, 5));        // world
+    io::out(str::IndexOf("hello", "ll"));             // 2
+    io::out(str::LastIndexOf("abcabc", "bc"));        // 4
+    io::out(str::Contains("hello", "ell"));           // 1
+    io::out(str::StartsWith("hello", "he"));          // 1
+    io::out(str::EndsWith("hello", "lo"));            // 1
+    io::out("[" + str::Edit::Trim("  hi there \n") + "]");  // [hi there]
+    io::out(str::Edit::Replace("a-b-c", "-", "+"));         // a+b+c
+    io::out(str::Edit::ReplaceFirst("a-b-c", "-", "+"));    // a+b-c
+    io::out(str::Edit::ToUpper("Hello 1"));                 // HELLO 1
+    io::out(str::Edit::ToLower("HeLLo"));                   // hello
+    io::out(str::Edit::Repeat("ab", 3));                    // ababab
+    io::out(str::Edit::Reverse("abc"));                     // cba
+    io::out(str::Edit::PadLeft("7", 3, 48));                // 007
+    io::out(str::Edit::PadRight("x", 3, 46));               // x..
+    io::out(str::Edit::Format("{} + {} = {}", "1", "2", "3")); // 1 + 2 = 3
+    io::out(str::Split::Count("a,b,,c", ","));          // 4
+    io::out(str::Split::Part("a,b,,c", ",", 2));        // (empty)
+    io::out(str::Split::Part("a,b,,c", ",", 3));        // c
+    io::out(str::Char::IsDigit(55));                        // 1
+    io::out(str::IndexOf("abc", "z"));                // -1
+    return;
+}

@@ -1,0 +1,37 @@
+// M73: dongu surumlemeli sinir denetimi eleme - koruma gecen ve dusen yollar.
+use "std/std.rapid";
+fn main() {
+    var a: list<int> = [];
+    var i: int = 0;
+    while (i < 100) { push(a, i * 2 + 1); i++; }
+    var sum: int = 0;
+    var j: int = 0;
+    while (j < len(a)) { sum = sum + a[j]; j++; }
+    io::out(sum);                          // 10000
+
+    var sl: int[] = a;
+    var t: int = 0;
+    var p: int = 0;
+    while (p < len(sl)) { t = t + sl[p]; p++; }
+    io::out(t);                            // 10000
+
+    // Koruma duser (lim > len); govde kendi sinir denetimiyle korunur.
+    var b: list<int> = [10, 20, 30];
+    var k: int = 0;
+    var s2: int = 0;
+    var lim: int = len(b) + 1;
+    while (k < lim) {
+        if (k < len(b)) { s2 = s2 + b[k]; }
+        k++;
+    }
+    io::out(s2);                           // 60
+
+    // Koruma duser (negatif baslangic); slow yol calisir.
+    var q: int = -2;
+    var s3: int = 0;
+    while (q < 2) {
+        if (q >= 0) { s3 = s3 + b[q]; }
+        q++;
+    }
+    io::out(s3);                           // 30
+}

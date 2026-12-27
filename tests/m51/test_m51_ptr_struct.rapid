@@ -1,0 +1,18 @@
+struct P {
+    a: byte;
+    b: int8;
+    c: int32;
+    d: double;
+}
+fn main() {
+    var v: int = 127;
+    var p: int* = &v;
+    *p = *p + 1;
+    io::out(v);                 // 128
+    var s: P = P{a: 1, b: -3, c: -2000000, d: 1.25};
+    io::out(sizeof(P));         // 16
+    io::out(s.b);               // -3
+    io::out(s.c);               // -2000000
+    io::out(s.d);               // 1.25
+    return;
+}

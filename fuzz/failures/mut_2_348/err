@@ -1,0 +1,62 @@
+=================================================================
+==51063==ERROR: AddressSanitizer: stack-use-after-scope on address 0x7edd23404960 at pc 0x7edd25e76a6a bp 0x7ecf38d12570 sp 0x7ecf38d11ce8
+READ of size 5 at 0x7edd23404960 thread T0
+    #0 0x7edd25e76a69 in printf_common ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:563
+    #1 0x7edd25ea344b in vfprintf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1648
+    #2 0x7edd25ea52bb in fprintf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1705
+    #3 0x56478d0eb5c8 in emit_store_typed /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:361
+    #4 0x56478d0f76bd in gen_struct_literal_into /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:1343
+    #5 0x56478d11ee86 in gen_stmt_inner /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:3580
+    #6 0x56478d11b88a in gen_stmt /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:3407
+    #7 0x56478d139b15 in gen_function /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:4916
+    #8 0x56478d13ec2b in codegen_emit /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:5104
+    #9 0x56478d09709a in main /workspace/chats/2be6f3816a4362827d265601/rapidc/src/main.c:419
+    #10 0x7edd255d61c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #11 0x7edd255d628a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #12 0x56478d092d64 in _start (/workspace/chats/2be6f3816a4362827d265601/rapidc/rapidc-asan+0x1b6d64) (BuildId: b4935837c68ffd39dc6cecf015b4315bdea907a2)
+
+Address 0x7edd23404960 is located in stack of thread T0 at offset 352 in frame
+    #0 0x56478d0f5fd3 in gen_struct_literal_into /workspace/chats/2be6f3816a4362827d265601/rapidc/src/codegen.c:1272
+
+  This frame has 6 object(s):
+    [32, 64) 'faddrbuf' (line 1280)
+    [96, 128) 'vbuf' (line 1302)
+    [160, 192) 'vbuf' (line 1316)
+    [224, 256) 'vbuf' (line 1332)
+    [288, 320) 'sbuf' (line 1332)
+    [352, 384) 'lb' (line 1340) <== Memory access at offset 352 is inside this variable
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-use-after-scope ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:563 in printf_common
+Shadow bytes around the buggy address:
+  0x7edd23404680: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7edd23404700: f5 f5 f5 f5 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7edd23404780: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7edd23404800: f1 f1 f1 f1 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+  0x7edd23404880: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2 00 00 00 00
+=>0x7edd23404900: f2 f2 f2 f2 00 00 00 00 f2 f2 f2 f2[f8]f8 f8 f8
+  0x7edd23404980: f3 f3 f3 f3 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7edd23404a00: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7edd23404a80: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7edd23404b00: f5 f5 f5 f5 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7edd23404b80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==51063==ABORTING

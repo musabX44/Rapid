@@ -1,0 +1,9 @@
+// M73: i++ govdenin son deyimi degilse hizli yol uygulanmaz; sinir disi hata kalir.
+use "std/std.rapid";
+fn main() {
+    var b: list<int> = [1, 2, 3];
+    var i: int = 0;
+    var s: int = 0;
+    while (i < len(b)) { i++; s = s + b[i]; }
+    io::out(s);
+}

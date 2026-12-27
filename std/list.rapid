@@ -1,0 +1,194 @@
+module list;
+// std/list.rapid — builtin list<int> ve list<byte> icin yardimci fonksiyonlar.
+//
+// Kullanim:
+//     use "std/list.rapid";
+//     list::Sort(xs);
+//     xs = list::InsertAt(xs, 1, 7);
+//
+// Ayni isimler list<int> ve list<byte> icin OVERLOAD edilmistir; cagri yerindeki
+// argumanin tipi hangisinin calisacagini secer.
+// double / string vektorleri icin std/vec.rapid (vec::Double, vec::String).
+
+extern fn rapidc_list_pop(xs: list<int>): int;
+extern fn rapidc_blist_pop(xs: list<byte>): byte;
+extern fn rapidc_list_clear(xs: list<int>): void;
+extern fn rapidc_blist_clear(xs: list<byte>): void;
+extern fn rapidc_list_sort(xs: list<int>): void;
+extern fn rapidc_blist_sort(xs: list<byte>): void;
+extern fn rapidc_bounds_check(idx: int, cnt: int, ctx: string): void;
+
+// ---- list<int> --------------------------------------------------------------
+fn Pop(xs: list<int>): int { return rapidc_list_pop(xs); }
+fn Clear(xs: list<int>) { rapidc_list_clear(xs); }
+fn Sort(xs: list<int>) { rapidc_list_sort(xs); }
+fn IndexOf(xs: list<int>, v: int): int {
+    var i: int = 0;
+    var n: int = len(xs);
+    while (i < n) {
+        if (xs[i] == v) { return i; }
+        i++;
+    }
+    return -1;
+}
+fn Contains(xs: list<int>, v: int): bool {
+    return list::IndexOf(xs, v) >= 0;
+}
+fn Reverse(xs: list<int>) {
+    var i: int = 0;
+    var j: int = len(xs) - 1;
+    while (i < j) {
+        var t: int = xs[i];
+        xs[i] = xs[j];
+        xs[j] = t;
+        i++;
+        j--;
+    }
+}
+fn Slice(xs: list<int>, a: int, b: int): list<int> {
+    var r: list<int> = [];
+    var n: int = len(xs);
+    var s: int = a;
+    if (s < 0) { s = 0; }
+    var e: int = b;
+    if (e > n) { e = n; }
+    var i: int = s;
+    while (i < e) {
+        push(r, xs[i]);
+        i++;
+    }
+    return r;
+}
+fn Concat(a: list<int>, b: list<int>): list<int> {
+    var r: list<int> = list::Slice(a, 0, len(a));
+    var i: int = 0;
+    while (i < len(b)) {
+        push(r, b[i]);
+        i++;
+    }
+    return r;
+}
+fn InsertAt(xs: list<int>, i: int, v: int): list<int> {
+    rapidc_bounds_check(i, len(xs) + 1, "list::InsertAt");
+    var r: list<int> = list::Slice(xs, 0, i);
+    push(r, v);
+    var k: int = i;
+    while (k < len(xs)) {
+        push(r, xs[k]);
+        k++;
+    }
+    return r;
+}
+fn WithoutAt(xs: list<int>, i: int): list<int> {
+    rapidc_bounds_check(i, len(xs), "list::WithoutAt");
+    var r: list<int> = list::Slice(xs, 0, i);
+    var k: int = i + 1;
+    while (k < len(xs)) {
+        push(r, xs[k]);
+        k++;
+    }
+    return r;
+}
+
+// ---- list<byte> -------------------------------------------------------------
+fn Pop(xs: list<byte>): byte { return rapidc_blist_pop(xs); }
+fn Clear(xs: list<byte>) { rapidc_blist_clear(xs); }
+fn Sort(xs: list<byte>) { rapidc_blist_sort(xs); }
+fn IndexOf(xs: list<byte>, v: byte): int {
+    var i: int = 0;
+    var n: int = len(xs);
+    while (i < n) {
+        if (xs[i] == v) { return i; }
+        i++;
+    }
+    return -1;
+}
+fn Contains(xs: list<byte>, v: byte): bool {
+    return list::IndexOf(xs, v) >= 0;
+}
+fn Reverse(xs: list<byte>) {
+    var i: int = 0;
+    var j: int = len(xs) - 1;
+    while (i < j) {
+        var t: byte = xs[i];
+        xs[i] = xs[j];
+        xs[j] = t;
+        i++;
+        j--;
+    }
+}
+fn Slice(xs: list<byte>, a: int, b: int): list<byte> {
+    var r: list<byte> = [];
+    var n: int = len(xs);
+    var s: int = a;
+    if (s < 0) { s = 0; }
+    var e: int = b;
+    if (e > n) { e = n; }
+    var i: int = s;
+    while (i < e) {
+        push(r, xs[i]);
+        i++;
+    }
+    return r;
+}
+fn Concat(a: list<byte>, b: list<byte>): list<byte> {
+    var r: list<byte> = list::Slice(a, 0, len(a));
+    var i: int = 0;
+    while (i < len(b)) {
+        push(r, b[i]);
+        i++;
+    }
+    return r;
+}
+fn InsertAt(xs: list<byte>, i: int, v: byte): list<byte> {
+    rapidc_bounds_check(i, len(xs) + 1, "list::InsertAt");
+    var r: list<byte> = list::Slice(xs, 0, i);
+    push(r, v);
+    var k: int = i;
+    while (k < len(xs)) {
+        push(r, xs[k]);
+        k++;
+    }
+    return r;
+}
+fn WithoutAt(xs: list<byte>, i: int): list<byte> {
+    rapidc_bounds_check(i, len(xs), "list::WithoutAt");
+    var r: list<byte> = list::Slice(xs, 0, i);
+    var k: int = i + 1;
+    while (k < len(xs)) {
+        push(r, xs[k]);
+        k++;
+    }
+    return r;
+}
+
+// ---- list<int>'e ozel -------------------------------------------------------
+fn Sum(xs: list<int>): int {
+    var t: int = 0;
+    var i: int = 0;
+    while (i < len(xs)) {
+        t = t + xs[i];
+        i++;
+    }
+    return t;
+}
+fn Min(xs: list<int>): int {
+    if (len(xs) == 0) { return 0; }
+    var m: int = xs[0];
+    var i: int = 1;
+    while (i < len(xs)) {
+        if (xs[i] < m) { m = xs[i]; }
+        i++;
+    }
+    return m;
+}
+fn Max(xs: list<int>): int {
+    if (len(xs) == 0) { return 0; }
+    var m: int = xs[0];
+    var i: int = 1;
+    while (i < len(xs)) {
+        if (xs[i] > m) { m = xs[i]; }
+        i++;
+    }
+    return m;
+}

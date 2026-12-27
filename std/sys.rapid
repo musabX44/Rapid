@@ -1,0 +1,82 @@
+module sys;
+// std/sys.rapid — sistem yardimcilari.
+//
+// Kullanim: use "std/sys.rapid";   (sys::File::Read, sys::Time::Now, ...)
+
+// ---- C runtime -------------------------------------------------------------
+extern fn rapidc_set_args(argc: int, argv: int): void;
+extern fn rapidc_argc(): int;
+extern fn rapidc_argv(i: int): string;
+extern fn rapidc_getenv(name: string): string;
+extern fn rapidc_exit(code: int): void;
+extern fn rapidc_time(): int;
+extern fn rapidc_sleep_ms(ms: int): void;
+extern fn rapidc_read_file(path: string): string;
+extern fn rapidc_write_file(path: string, s: string): int;
+extern fn rapidc_append_file(path: string, s: string): int;
+extern fn rapidc_file_exists(path: string): int;
+extern fn rapidc_remove_file(path: string): int;
+extern fn rapidc_cwd(): string;
+extern fn rapidc_mkdir(path: string): int;
+extern fn rapidc_read_line(): string;
+extern fn rapidc_seed(s: int): void;
+extern fn rapidc_rand(): int;
+extern fn clock_gettime(clk_id: int, tp: int*): int;
+
+// ---- sys::File::* ----------------------------------------------------------
+fn File__Read(path: string): string { return rapidc_read_file(path); }
+fn File__Write(path: string, s: string): int { return rapidc_write_file(path, s); }
+fn File__Append(path: string, s: string): int { return rapidc_append_file(path, s); }
+fn File__Exists(path: string): bool { return rapidc_file_exists(path) != 0; }
+fn File__Remove(path: string): int { return rapidc_remove_file(path); }
+
+// ---- sys::Dir::* -----------------------------------------------------------
+fn Dir__Cwd(): string { return rapidc_cwd(); }
+fn Dir__Mkdir(path: string): int { return rapidc_mkdir(path); }
+
+// ---- sys::Args::* ----------------------------------------------------------
+fn Args__Count(): int { return rapidc_argc(); }
+fn Args__Get(i: int): string { return rapidc_argv(i); }
+
+// ---- sys::Env::* -----------------------------------------------------------
+fn Env__Get(name: string): string { return rapidc_getenv(name); }
+fn Env__Has(name: string): bool { return rapidc_getenv(name) != null; }
+
+// ---- sys::Process::* -------------------------------------------------------
+fn Process__Exit(code: int) { rapidc_exit(code); }
+fn Process__Sleep(ms: int) { rapidc_sleep_ms(ms); }
+
+// ---- sys::Time::* ----------------------------------------------------------
+fn Time__Now(): int { return rapidc_time(); }
+fn Time__NowNs(): int {
+    var ts: int* = alloc(16);
+    if (clock_gettime(0, ts) != 0) { free(ts); return 0; }
+    var ns: int = ts[0] * 1000000000 + ts[1];
+    free(ts);
+    return ns;
+}
+fn Time__ClockNs(): int {
+    var ts: int* = alloc(16);
+    if (clock_gettime(1, ts) != 0) { free(ts); return 0; }
+    var ns: int = ts[0] * 1000000000 + ts[1];
+    free(ts);
+    return ns;
+}
+fn Time__ClockMs(): int { return sys::Time::ClockNs() / 1000000; }
+
+// ---- sys::Io::* ------------------------------------------------------------
+fn Io__ReadLine(): string { return rapidc_read_line(); }
+
+// ---- sys::Rand::* ----------------------------------------------------------
+fn Rand__Seed(s: int) { rapidc_seed(s); }
+fn Rand__Int(n: int): int {
+    if (n <= 0) { return 0; }
+    return rapidc_rand() % n;
+}
+fn Rand__Double(): double {
+    return std::Conv::ToDouble(rapidc_rand() % 1000000000) / 1000000000.0;
+}
+fn Rand__Range(lo: int, hi: int): int {
+    if (hi <= lo) { return lo; }
+    return lo + sys::Rand::Int(hi - lo);
+}

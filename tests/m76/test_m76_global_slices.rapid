@@ -1,0 +1,17 @@
+struct P { x: int; }
+
+var gi: int[] = [3, 7, 9];
+var gd: double[] = [1.5, 2.5];
+var gb: byte[] = [10, 20];
+var gs: string[] = ["aa", "bb"];
+var gp: P[] = [P{x: 4}];
+
+fn main() {
+    io::out(gi[1]);
+    io::out(len(gi));
+    io::out(gd[1]);
+    io::out(int(gb[1]));
+    io::out(gs[1]);
+    io::out(gp[0].x);
+    return;
+}

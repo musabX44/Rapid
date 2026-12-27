@@ -1,0 +1,214 @@
+module verify;
+// std/verify.rapid — sözleşme (contract) ve matematiksel doğrulama kütüphanesi.
+//
+// Kritik sistemler için isteğe bağlı (optional) kullanılır.
+// Kullanim: use "std/verify.rapid";   (verify::Assert(cond, msg), verify::Requires(...), ...)
+//
+// Koşul başarısız olursa mesaj yazılır ve program exit(1) ile sonlanır.
+// Kontrolleri kapatmak için: verify::Enabled = false (kontroller atlanır).
+
+// ---- C runtime --------------------------------------------------------------
+extern fn rapidc_exit(code: int): void;
+
+// ---- yapılandırma -----------------------------------------------------------
+var Enabled: bool = true;
+
+// ---- temel koşul kontrolleri ------------------------------------------------
+fn Assert(cond: bool, msg: string) {
+    if (!Enabled) { return; }
+    if (!cond) {
+        io::out("VERIFY FAILED (assert): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+fn Requires(cond: bool, msg: string) {
+    if (!Enabled) { return; }
+    if (!cond) {
+        io::out("VERIFY FAILED (requires): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+fn Ensures(cond: bool, msg: string) {
+    if (!Enabled) { return; }
+    if (!cond) {
+        io::out("VERIFY FAILED (ensures): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+fn Invariant(cond: bool, msg: string) {
+    if (!Enabled) { return; }
+    if (!cond) {
+        io::out("VERIFY FAILED (invariant): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+fn Check(cond: bool, msg: string): bool {
+    if (!Enabled) { return true; }
+    if (!cond) {
+        io::out("VERIFY WARN: ");
+        io::out(msg);
+        io::out("\n");
+    }
+    return cond;
+}
+
+// ---- işaretçi / null kontrolleri --------------------------------------------
+fn NotNull(p: int*, msg: string) {
+    if (!Enabled) { return; }
+    if (p == null) {
+        io::out("VERIFY FAILED (not null): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+// ---- aralık kontrolleri -----------------------------------------------------
+fn RangeInt(value: int, lo: int, hi: int, msg: string) {
+    if (!Enabled) { return; }
+    if (value < lo || value > hi) {
+        io::out("VERIFY FAILED (range): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+fn NonNegative(value: int, msg: string) {
+    if (!Enabled) { return; }
+    if (value < 0) {
+        io::out("VERIFY FAILED (non-negative): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+fn Positive(value: int, msg: string) {
+    if (!Enabled) { return; }
+    if (value <= 0) {
+        io::out("VERIFY FAILED (positive): ");
+        io::out(msg);
+        io::out("\n");
+        rapidc_exit(1);
+    }
+}
+
+// ---- matematiksel yardımcılar (float) --------------------------------------
+fn Float__ApproxEqual(a: double, b: double, eps: double): bool {
+    var d: double = a - b;
+    if (d < 0.0) { d = 0.0 - d; }
+    return d <= eps;
+}
+
+fn Float__IsFinite(x: double): bool {
+    // NaN ve Inf kontrolü: x == x (NaN false), ve x - x == 0 (Inf NaN üretir)
+    if (x != x) { return false; }
+    var diff: double = x - x;
+    if (diff != 0.0) { return false; }
+    return true;
+}
+
+fn Float__IsNaN(x: double): bool {
+    return x != x;
+}
+
+fn Float__IsInf(x: double): bool {
+    if (x != x) { return false; }
+    var diff: double = x - x;
+    return diff != 0.0;
+}
+
+// ---- matematiksel yardımcılar (int) -----------------------------------------
+fn Int__InRange(v: int, lo: int, hi: int): bool {
+    return v >= lo && v <= hi;
+}
+
+fn Int__NonNegative(v: int): bool { return v >= 0; }
+fn Int__Positive(v: int): bool { return v > 0; }
+fn Int__Even(v: int): bool { return (v % 2) == 0; }
+fn Int__Odd(v: int): bool { return (v % 2) != 0; }
+
+fn Int__Abs(v: int): int {
+    if (v < 0) { return 0 - v; }
+    return v;
+}
+
+fn Int__Gcd(a: int, b: int): int {
+    if (a < 0) { a = 0 - a; }
+    if (b < 0) { b = 0 - b; }
+    while (b != 0) {
+        var t: int = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+
+fn Int__IsPrime(n: int): bool {
+    if (n < 2) { return false; }
+    if (n < 4) { return true; }
+    if ((n % 2) == 0) { return false; }
+    var i: int = 3;
+    while (i * i <= n) {
+        if ((n % i) == 0) { return false; }
+        i = i + 2;
+    }
+    return true;
+}
+
+fn Int__Triangular(n: int): int {
+    // 0 + 1 + ... + n
+    if (n < 0) { return 0; }
+    return n * (n + 1) / 2;
+}
+
+// ---- matematiksel doğrulama (invariant şablonları) -------------------------
+fn Verify__SortedAscending(arr: int*, n: int): bool {
+    if (n <= 1) { return true; }
+    var i: int = 0;
+    while (i < n - 1) {
+        if (arr[i] > arr[i + 1]) { return false; }
+        i++;
+    }
+    return true;
+}
+
+fn Verify__AllNonNegative(arr: int*, n: int): bool {
+    var i: int = 0;
+    while (i < n) {
+        if (arr[i] < 0) { return false; }
+        i++;
+    }
+    return true;
+}
+
+fn Verify__Sum(arr: int*, n: int): int {
+    var s: int = 0;
+    var i: int = 0;
+    while (i < n) {
+        s = s + arr[i];
+        i++;
+    }
+    return s;
+}
+
+// ---- Panic ------------------------------------------------------------------
+fn Panic(msg: string) {
+    io::out("PANIC: ");
+    io::out(msg);
+    io::out("\n");
+    rapidc_exit(1);
+}

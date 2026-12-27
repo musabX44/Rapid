@@ -1,0 +1,11 @@
+// ffi/sqlite3.rapid — libsqlite3 icin ornek (yardımcı katman yok).
+//
+// Prototipleri sistem header'indan (sqlite3.h) header direktifi okur; kutuphaneyi
+// link direktifi baglar. Ayri bir C dosyasi ya da derleme adimi gerekmez.
+// Gereksinim: libsqlite3-dev (sqlite3.h) ve libsqlite3 kurulu olmali.
+//
+// Not: sqlite3_open gibi `sqlite3**` cikti parametreli API'ler header okuyucusunun
+// kapsaminda degildir ve atlanir; bu ornek yalnizca sonuc donduren fonksiyonlari
+// kullanir.
+link "sqlite3";
+header "sqlite3.h";

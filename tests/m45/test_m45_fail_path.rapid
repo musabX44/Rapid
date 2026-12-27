@@ -1,0 +1,11 @@
+// A1: fail/try hata yolunda yerel listeler serbest birakilir (ASan ile dogrulanir).
+fn check(n: int): !int {
+    var xs: list<int> = [n, n];
+    if (n < 0) { fail error::Neg; }
+    return len(xs);
+}
+fn main() {
+    var a: int = check(3) catch 0;
+    io::out(a);
+    return;
+}

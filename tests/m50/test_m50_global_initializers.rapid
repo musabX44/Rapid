@@ -1,0 +1,28 @@
+struct Point {
+    x: int;
+    y: int;
+    scale: double;
+}
+var origin: Point = Point{x: 3, y: -4, scale: 2.5};
+var primes: list<int> = [2, 3, 5, 7];
+var empty: list<int> = [];
+var point: Point;
+
+fn main() {
+    io::out(origin.x);
+    io::out(origin.y);
+    io::out(origin.scale);
+    io::out(len(primes));
+    io::out(primes[3]);
+    push(primes, 11);
+    io::out(len(primes));
+    io::out(len(empty));
+    io::out(point.x);
+    io::out(point.scale);
+    if (true) {
+        var origin: Point = Point{x: 100, y: 200, scale: 0.5};
+        io::out(origin.x + origin.y);
+    }
+    io::out(origin.x + origin.y);
+    return;
+}

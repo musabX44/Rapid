@@ -1,0 +1,6 @@
+var shared: int = 3;
+const SCALE: int = 10;
+fn bumpShared() {
+    shared = shared + SCALE;
+    return;
+}

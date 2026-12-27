@@ -1,0 +1,21 @@
+use "std/std.rapid";
+
+struct Inner { a: int; b: int; }
+struct Outer { p: Inner; c: int; }
+var g: Outer[] = [
+    Outer{p: Inner{a: 1, b: 2}, c: 3},
+    Outer{p: Inner{a: 4, b: 5}, c: 6}
+];
+
+fn main() {
+    io::out(len(g));
+    io::out(g[0].p.a);
+    io::out(g[1].p.b);
+    g[0].p.b = 8;
+    io::out(g[0].p.b);
+    g[1].p.a = 7;
+    io::out(g[1].p.a);
+    var t: int = 0;
+    for (o in g) { t = t + o.c; }
+    io::out(t);
+}

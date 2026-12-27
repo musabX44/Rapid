@@ -1,0 +1,15 @@
+use "std/std.rapid";
+
+struct Point { x: int; y: int; }
+var g: Point[] = [Point{x: 1, y: 2}, Point{x: 3, y: 4}];
+
+fn main() {
+    io::out(len(g));
+    io::out(g[0].x);
+    io::out(g[1].y);
+    g[0].x = 9;
+    io::out(g[0].x);
+    var t: int = 0;
+    for (p in g) { t = t + p.y; }
+    io::out(t);
+}

@@ -1,0 +1,109 @@
+struct P { xs: list<int>; name: string; n: int; }
+fn grow(xs: list<int>): int {
+    push(xs, 7);
+    return len(xs);
+}
+fn lensum(xs: list<int>): int {
+    var acc: int = 0;
+    var j: int = 0;
+    while (j < len(xs)) {
+        acc = acc + xs[j];
+        j++;
+    }
+    return acc;
+}
+fn mkp(k: int): P {
+    var t: P = P { xs: [k, k], name: "m", n: k };
+    return t;
+}
+fn pass(p: P): P {
+    return p;
+}
+fn upd(p: P): int {
+    p.n = 3;
+    push(p.xs, 1);
+    return p.n;
+}
+fn sh(s: string): string {
+    return s + "!";
+}
+fn main() {
+    io::out("xy");
+    var s1: string = "xy";
+    var c2: int = 0;
+    while (c2 < 1) {
+        if (1 == 1) {
+        }
+        var c3: int = 0;
+        while (c3 < 1) {
+            var s4: string = s1;
+            c3 = c3 + 1;
+        }
+        if (1 == 1) {
+            io::out((9 + 5));
+        }
+        c2 = c2 + 1;
+    }
+    var p5: P = P { xs: [1, 4], name: "xy", n: ((7 + 4) + (3 + 9)) };
+    io::out(upd(p5));
+    if (1 == 1) {
+        p5 = mkp(((7 + 8) + 8));
+        var c6: int = 0;
+        while (c6 < 1) {
+            var s7: string = s1;
+            c6 = c6 + 1;
+        }
+    }
+    var s8: string = sh("q");
+    io::out(5);
+    var c9: int = 0;
+    while (c9 < 1) {
+        s8 = s1;
+        var p10: P = mkp(7);
+        c9 = c9 + 1;
+    }
+    var c11: int = 0;
+    while (c11 < 1) {
+        var l12: list<int> = [6, 6];
+        c11 = c11 + 1;
+    }
+    io::out(p5.n);
+    var c13: int = 0;
+    while (c13 < 1) {
+        var c14: int = 0;
+        while (c14 < 1) {
+            c14 = c14 + 1;
+        }
+        var l15: list<int> = p5.xs;
+        var c16: int = 0;
+        while (c16 < 1) {
+            s1 = sh(s1);
+            c16 = c16 + 1;
+        }
+        if (1 == 1) {
+            io::out(lensum(l15));
+            push(l15, (len(l15) + 6));
+            var p17: P = pass(p5);
+            var p18: P = P { xs: l15, name: "xy", n: 1 };
+        }
+        c13 = c13 + 1;
+    }
+    var c19: int = 0;
+    while (c19 < 1) {
+        var p20: P = P { xs: [0, 2, 5], name: s1, n: 1 };
+        c19 = c19 + 1;
+    }
+    var l21: list<int> = [8, 4, 4];
+    if (1 == 1) {
+        io::out(lensum(l21));
+        io::out(lensum(l21));
+        l21 = l21;
+        var p22: P = mkp(len(l21));
+    }
+    if (1 == 1) {
+        var l23: list<int> = l21;
+        p5 = mkp(3);
+    }
+    io::out(grow(l21));
+    return;
+}

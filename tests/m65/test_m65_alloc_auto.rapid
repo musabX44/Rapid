@@ -1,0 +1,14 @@
+fn main() {
+    var p: int* = alloc(24);
+    p[0] = 5; p[1] = 6; p[2] = 7;
+    io::out(p[0] + p[1] + p[2]);
+    var q: int* = alloc(8);
+    *q = 42;
+    io::out(*q);
+    if (true) {
+        var r: int* = alloc(8);
+        *r = 123;
+        io::out(*r);
+    }
+    io::out(9);
+}

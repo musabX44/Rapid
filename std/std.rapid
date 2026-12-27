@@ -1,0 +1,244 @@
+module std global;
+// std/std.rapid — Rapid cekirdek standart kutuphanesi.
+//
+// M41: Eskiden derleyiciye gomulu (builtin) olan su fonksiyonlar buraya tasindi:
+//
+//     toInt  toString  toFloat  toDouble   (sayisal/string donusumleri)
+//     len    listCopy                       (tum list<T> tipleri, dilimler, string)
+//     syscall                               (ham Linux syscall, libc syscall(2))
+//
+// Kullanim — dosyanin basina tek satir:
+//
+//     use "std/std.rapid";
+//
+// Onek OPSIYONELDIR: `toInt("42")` (eski/legacy yazim) ile `std::toInt("42")`
+// ayni fonksiyondur. Bu, `module std global;` satirindan gelir: kutuphanenin
+// isimleri mangle edilmez, importer'daki `std::` oneki ise silinir. Acik bir
+// takma ad (`use "std/std.rapid" as s;`) verilirse normal aliasli import gibi
+// calisir (`s::toInt(...)`, oneksiz erisim yok).
+//
+// Ayni ada birden fazla tip icin hizmet eden fonksiyonlar (toInt, len, ...)
+// OVERLOAD ile yazilmistir: ayni ad, farkli parametre tipleri; cagri yerinde
+// argumanin tipine gore secilir (tam eslesme > tamsayi/float uyumu).
+//
+// Derleyicide KALANLAR (bir fonksiyon imzasiyla ifade edilemedikleri icin):
+//   push(list, v)  — ilk argumanini (liste degiskeni) yeni isaretciyle gunceller
+//   alloc(n)       — donus pointee tipi baglamdan cikarilir (`var p: byte* = alloc(8)`)
+//   free(p)        — hem her tur pointer hem string alir
+//   toInt(enum)    — her enum ayri bir tip; std'de tek imzayla yazilamaz
+//   io::out/in/open/read/write/close/errno — `io::` sozdizimi
+//
+// Not: bu dosya `fn` ve `efn` ile yazilmis normal Rapid kodudur; C tarafinda
+// yalnizca runtime.c'deki kucuk yardimcilari (rapidc_*) cagirir.
+
+// ---- C runtime (runtime.c) ------------------------------------------------
+extern fn rapidc_str_to_int(s: string): int;
+extern fn rapidc_int_to_str(n: int): string;
+extern fn rapidc_double_to_str(d: double): string;
+extern fn rapidc_strlen(s: string): int;
+extern fn rapidc_list_len(xs: list<int>): int;
+extern fn rapidc_blist_len(xs: list<byte>): int;
+extern fn rapidc_list_copy(xs: list<int>): list<int>;
+extern fn rapidc_list_copy_int32(xs: list<int32>): list<int32>;
+extern fn rapidc_list_copy_int64(xs: list<int64>): list<int64>;
+extern fn rapidc_list_copy_uint8(xs: list<uint8>): list<uint8>;
+extern fn rapidc_list_len_int32(xs: list<int32>): int;
+extern fn rapidc_list_len_int64(xs: list<int64>): int;
+extern fn rapidc_list_len_uint8(xs: list<uint8>): int;
+extern fn rapidc_list_len_float(xs: list<float>): int;
+extern fn rapidc_list_len_double(xs: list<double>): int;
+extern fn rapidc_list_len_string(xs: list<string>): int;
+extern fn rapidc_list_copy_float(xs: list<float>): list<float>;
+extern fn rapidc_list_copy_double(xs: list<double>): list<double>;
+extern fn rapidc_list_copy_string(xs: list<string>): list<string>;
+extern fn rapidc_blist_copy(xs: list<byte>): list<byte>;
+extern fn rapidc_bool_list_copy(xs: list<bool>): list<bool>;
+extern fn rapidc_bool_list_len(xs: list<bool>): int;
+extern fn rapidc_d_to_int(d: double): int;
+extern fn rapidc_f_to_int(f: float): int;
+extern fn rapidc_int_to_d(n: int): double;
+extern fn rapidc_int_to_f(n: int): float;
+extern fn rapidc_uint_to_d(n: uint64): double;
+extern fn rapidc_uint_to_f(n: uint64): float;
+extern fn rapidc_f_to_d(f: float): double;
+extern fn rapidc_d_to_f(d: double): float;
+
+// ---- syscall: libc'nin variadic syscall(2)'si, 1..7 argüman ---------------
+extern fn syscall(nr: int, ...): int;
+
+// ---- toInt: string | float | double | tamsayi | bool  -> int --------------
+// (enum argumani derleyici-icsel; bkz. yukaridaki not.)
+fn toInt(x: int): int { return x; }
+fn toInt(x: string): int { return rapidc_str_to_int(x); }
+fn toInt(x: double): int { return rapidc_d_to_int(x); }
+fn toInt(x: float): int { return rapidc_f_to_int(x); }
+fn toInt(x: bool): int {
+    if (x) { return 1; }
+    return 0;
+}
+
+// ---- toString: tamsayi | float | double -> string -------------------------
+fn toString(x: int): string { return rapidc_int_to_str(x); }
+fn toString(x: double): string { return rapidc_double_to_str(x); }
+fn toString(x: float): string { return rapidc_double_to_str(rapidc_f_to_d(x)); }
+
+// ---- toDouble / toFloat: tamsayi | float | double -------------------------
+fn toDouble(x: int): double { return rapidc_int_to_d(x); }
+fn toDouble(x: uint64): double { return rapidc_uint_to_d(x); }
+fn toDouble(x: double): double { return x; }
+fn toDouble(x: float): double { return rapidc_f_to_d(x); }
+
+fn toFloat(x: int): float { return rapidc_int_to_f(x); }
+fn toFloat(x: uint64): float { return rapidc_uint_to_f(x); }
+fn toFloat(x: float): float { return x; }
+fn toFloat(x: double): float { return rapidc_d_to_f(x); }
+
+// ---- M52: ek donusumler -----------------------------------------------------
+// string -> double/float (ondalik; "2.5", "-1e3" gibi), gecersiz girdi -> 0.0
+extern fn rapidc_str_to_double(s: string): double;
+extern fn rapidc_int_to_radix(n: int, base: int): string;
+extern fn rapidc_uint_to_str(n: uint64): string;
+extern fn rapidc_str_to_radix(s: string, base: int): int;
+fn toDouble(x: string): double { return rapidc_str_to_double(x); }
+fn toFloat(x: string): float { return rapidc_d_to_f(rapidc_str_to_double(x)); }
+// parseInt / parseDouble: string'den sayi okuma (toInt/toDouble(string) ile ayni).
+// Gecersiz veya bos girdi 0 / 0.0 doner.
+fn parseInt(s: string): int { return rapidc_str_to_int(s); }
+fn parseDouble(s: string): double { return rapidc_str_to_double(s); }
+// bool -> "true" / "false"
+fn toString(x: bool): string {
+    if (x) { return "true"; }
+    return "false";
+}
+// uint64 -> string (2^63 ve uzeri degerler dogru yazilir)
+fn toString(x: uint64): string { return rapidc_uint_to_str(x); }
+// tamsayi <-> farkli tabanlarda string (2..36). Negatif sayilar "-" ile.
+fn toStringBase(n: int, base: int): string { return rapidc_int_to_radix(n, base); }
+fn toIntBase(s: string, base: int): int { return rapidc_str_to_radix(s, base); }
+fn toHex(n: int): string { return rapidc_int_to_radix(n, 16); }
+fn toBinary(n: int): string { return rapidc_int_to_radix(n, 2); }
+
+// ---- len / listCopy --------------------------------------------------------
+fn len(s: string): int { return rapidc_strlen(s); }
+fn len(xs: list<int>): int { return rapidc_list_len(xs); }
+fn len(xs: list<byte>): int { return rapidc_blist_len(xs); }
+fn len(xs: list<int32>): int { return rapidc_list_len_int32(xs); }
+fn len(xs: list<int64>): int { return rapidc_list_len_int64(xs); }
+fn len(xs: list<uint8>): int { return rapidc_list_len_uint8(xs); }
+fn len(xs: list<bool>): int { return rapidc_bool_list_len(xs); }
+fn len(xs: list<float>): int { return rapidc_list_len_float(xs); }
+fn len(xs: list<double>): int { return rapidc_list_len_double(xs); }
+fn len(xs: list<string>): int { return rapidc_list_len_string(xs); }
+
+// Dilimler: T[] (baslik {uzunluk, veri}); tum dilim tipleri ayni yardimciyi kullanir.
+extern fn rapidc_slice_len_int(xs: int[]): int;
+fn len(xs: int[]): int { return rapidc_slice_len_int(xs); }
+extern fn rapidc_slice_len_byte(xs: byte[]): int;
+fn len(xs: byte[]): int { return rapidc_slice_len_byte(xs); }
+extern fn rapidc_slice_len_int8(xs: int8[]): int;
+fn len(xs: int8[]): int { return rapidc_slice_len_int8(xs); }
+extern fn rapidc_slice_len_int16(xs: int16[]): int;
+fn len(xs: int16[]): int { return rapidc_slice_len_int16(xs); }
+extern fn rapidc_slice_len_int32(xs: int32[]): int;
+fn len(xs: int32[]): int { return rapidc_slice_len_int32(xs); }
+extern fn rapidc_slice_len_int64(xs: int64[]): int;
+fn len(xs: int64[]): int { return rapidc_slice_len_int64(xs); }
+extern fn rapidc_slice_len_uint8(xs: uint8[]): int;
+fn len(xs: uint8[]): int { return rapidc_slice_len_uint8(xs); }
+extern fn rapidc_slice_len_uint16(xs: uint16[]): int;
+fn len(xs: uint16[]): int { return rapidc_slice_len_uint16(xs); }
+extern fn rapidc_slice_len_uint32(xs: uint32[]): int;
+fn len(xs: uint32[]): int { return rapidc_slice_len_uint32(xs); }
+extern fn rapidc_slice_len_uint64(xs: uint64[]): int;
+fn len(xs: uint64[]): int { return rapidc_slice_len_uint64(xs); }
+extern fn rapidc_slice_len_float(xs: float[]): int;
+fn len(xs: float[]): int { return rapidc_slice_len_float(xs); }
+extern fn rapidc_slice_len_double(xs: double[]): int;
+fn len(xs: double[]): int { return rapidc_slice_len_double(xs); }
+extern fn rapidc_slice_len_bool(xs: bool[]): int;
+fn len(xs: bool[]): int { return rapidc_slice_len_bool(xs); }
+extern fn rapidc_slice_len_string(xs: string[]): int;
+fn len(xs: string[]): int { return rapidc_slice_len_string(xs); }
+
+fn listCopy(xs: list<int>): list<int> { return rapidc_list_copy(xs); }
+fn listCopy(xs: list<byte>): list<byte> { return rapidc_blist_copy(xs); }
+fn listCopy(xs: list<int32>): list<int32> { return rapidc_list_copy_int32(xs); }
+fn listCopy(xs: list<int64>): list<int64> { return rapidc_list_copy_int64(xs); }
+fn listCopy(xs: list<uint8>): list<uint8> { return rapidc_list_copy_uint8(xs); }
+fn listCopy(xs: list<bool>): list<bool> { return rapidc_bool_list_copy(xs); }
+fn listCopy(xs: list<float>): list<float> { return rapidc_list_copy_float(xs); }
+fn listCopy(xs: list<double>): list<double> { return rapidc_list_copy_double(xs); }
+fn listCopy(xs: list<string>): list<string> { return rapidc_list_copy_string(xs); }
+
+// ---- M43: hata yonetimi yardimcilari --------------------------------------
+// lasterr(): en son `catch` ile yakalanan hatanin kodu (0: hic hata yakalanmadi).
+// errname(kod): hata kodunun adi (`error::NotFound` -> "NotFound").
+// Bkz. RAPID-MANUAL.md "Hata yonetimi".
+extern fn rapidc_lasterr(): int;
+extern fn rapidc_errname(code: int): string;
+fn lasterr(): int { return rapidc_lasterr(); }
+fn errname(code: int): string { return rapidc_errname(code); }
+
+// ---- std::Conv::* : yeni hiyerarsik donusum API'si --------------------------
+fn Conv__ToInt(x: int): int { return toInt(x); }
+fn Conv__ToInt(x: string): int { return toInt(x); }
+fn Conv__ToInt(x: double): int { return toInt(x); }
+fn Conv__ToInt(x: float): int { return toInt(x); }
+fn Conv__ToInt(x: bool): int { return toInt(x); }
+fn Conv__ToString(x: int): string { return toString(x); }
+fn Conv__ToString(x: double): string { return toString(x); }
+fn Conv__ToString(x: float): string { return toString(x); }
+fn Conv__ToString(x: bool): string { return toString(x); }
+fn Conv__ToString(x: uint64): string { return toString(x); }
+fn Conv__ToDouble(x: int): double { return toDouble(x); }
+fn Conv__ToDouble(x: uint64): double { return toDouble(x); }
+fn Conv__ToDouble(x: double): double { return toDouble(x); }
+fn Conv__ToDouble(x: float): double { return toDouble(x); }
+fn Conv__ToDouble(x: string): double { return toDouble(x); }
+fn Conv__ToFloat(x: int): float { return toFloat(x); }
+fn Conv__ToFloat(x: uint64): float { return toFloat(x); }
+fn Conv__ToFloat(x: float): float { return toFloat(x); }
+fn Conv__ToFloat(x: double): float { return toFloat(x); }
+fn Conv__ToFloat(x: string): float { return toFloat(x); }
+fn Conv__ToStringBase(n: int, base: int): string { return toStringBase(n, base); }
+fn Conv__ToIntBase(s: string, base: int): int { return toIntBase(s, base); }
+fn Conv__ToHex(n: int): string { return toHex(n); }
+fn Conv__ToBinary(n: int): string { return toBinary(n); }
+
+// ---- std::Err::* -----------------------------------------------------------
+fn Err__Last(): int { return lasterr(); }
+fn Err__Name(code: int): string { return errname(code); }
+
+// ---- std::Len / std::ListCopy / std::Syscall -------------------------------
+fn Len(s: string): int { return len(s); }
+fn Len(xs: list<int>): int { return len(xs); }
+fn Len(xs: list<byte>): int { return len(xs); }
+fn Len(xs: list<int32>): int { return len(xs); }
+fn Len(xs: list<int64>): int { return len(xs); }
+fn Len(xs: list<uint8>): int { return len(xs); }
+fn Len(xs: list<bool>): int { return len(xs); }
+fn Len(xs: list<float>): int { return len(xs); }
+fn Len(xs: list<double>): int { return len(xs); }
+fn Len(xs: list<string>): int { return len(xs); }
+fn Len(xs: int[]): int { return len(xs); }
+fn Len(xs: byte[]): int { return len(xs); }
+fn Len(xs: double[]): int { return len(xs); }
+fn Len(xs: string[]): int { return len(xs); }
+
+fn ListCopy(xs: list<int>): list<int> { return listCopy(xs); }
+fn ListCopy(xs: list<byte>): list<byte> { return listCopy(xs); }
+fn ListCopy(xs: list<int32>): list<int32> { return listCopy(xs); }
+fn ListCopy(xs: list<int64>): list<int64> { return listCopy(xs); }
+fn ListCopy(xs: list<uint8>): list<uint8> { return listCopy(xs); }
+fn ListCopy(xs: list<bool>): list<bool> { return listCopy(xs); }
+fn ListCopy(xs: list<float>): list<float> { return listCopy(xs); }
+fn ListCopy(xs: list<double>): list<double> { return listCopy(xs); }
+fn ListCopy(xs: list<string>): list<string> { return listCopy(xs); }
+
+fn Syscall(nr: int): int { return syscall(nr); }
+fn Syscall(nr: int, a1: int): int { return syscall(nr, a1); }
+fn Syscall(nr: int, a1: int, a2: int): int { return syscall(nr, a1, a2); }
+fn Syscall(nr: int, a1: int, a2: int, a3: int): int { return syscall(nr, a1, a2, a3); }
+fn Syscall(nr: int, a1: int, a2: int, a3: int, a4: int): int { return syscall(nr, a1, a2, a3, a4); }
+fn Syscall(nr: int, a1: int, a2: int, a3: int, a4: int, a5: int): int { return syscall(nr, a1, a2, a3, a4, a5); }
+fn Syscall(nr: int, a1: int, a2: int, a3: int, a4: int, a5: int, a6: int): int { return syscall(nr, a1, a2, a3, a4, a5, a6); }

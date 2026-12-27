@@ -1,0 +1,22 @@
+var greeting: string = "merhaba";
+var empty: string;
+var count: int = 0;
+fn setName(n: string) {
+    greeting = n;
+    count++;
+    return;
+}
+fn main() {
+    io::out(greeting);
+    setName("dunya");
+    io::out(greeting);
+    greeting = greeting + "!";
+    io::out(greeting);
+    io::out(empty);
+    io::out(count);
+    var local: string = greeting;
+    greeting = "son";
+    io::out(local);
+    io::out(greeting);
+    return;
+}

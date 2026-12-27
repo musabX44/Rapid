@@ -1,0 +1,28 @@
+use "std/list.rapid";
+fn main() {
+    var xs: list<int> = [5, 2, 9, 1];
+    list::Sort(xs);
+    io::out(xs[0]); io::out(xs[3]);            // 1 9
+    io::out(list::Sum(xs));                          // 17
+    io::out(list::Pop(xs));                          // 9
+    io::out(len(xs));                          // 3
+    xs = list::InsertAt(xs, 1, 7);
+    io::out(xs[1]); io::out(len(xs));          // 7 4
+    io::out(xs[0]); xs = list::WithoutAt(xs, 0);
+    io::out(list::IndexOf(xs, 5));                   // 2
+    io::out(list::Contains(xs, 42));                 // 0
+    list::Reverse(xs);
+    io::out(xs[0]);                            // 5
+    var s: list<int> = list::Slice(xs, 1, 10);
+    io::out(len(s));                           // 2
+    var c: list<int> = list::Concat(s, xs);
+    io::out(len(c));                           // 5
+    io::out(list::Min(c)); io::out(list::Max(c));      // 2 7
+    list::Clear(xs);
+    io::out(len(xs));                          // 0
+    var bs: list<byte> = [];
+    push(bs, 200); push(bs, 3); push(bs, 100);
+    list::Sort(bs);
+    io::out(bs[0]);                            // 3  (byte printed as char in io::out!)
+    return;
+}

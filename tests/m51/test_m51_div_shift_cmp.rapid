@@ -1,0 +1,20 @@
+fn main() {
+    var m: int = -9223372036854775807;
+    m = m - 1;
+    io::out(m / -1);            // wrap: -9223372036854775808
+    io::out(7 % -1);            // 0
+    var x: int = 1;
+    io::out(x << 70);           // 0 (sayac >= 64)
+    var n: int = -8;
+    io::out(n >> 70);           // -1 (isaretli: isaret dolgusu)
+    io::out(n >> 1);            // -4
+    var v: uint64 = 18446744073709551615;
+    io::out(v >> 60);           // 15
+    var a: int = -1;
+    var b: uint64 = 1;
+    io::out(a < b);             // 0 (uint64 ile karsilastirma isaretsiz)
+    var c: int8 = -1;
+    var e: uint8 = 200;
+    io::out(e > c);             // 1 (dar tipler isaretli terfi eder)
+    return;
+}

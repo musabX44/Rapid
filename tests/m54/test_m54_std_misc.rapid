@@ -1,0 +1,40 @@
+use "std/math.rapid";
+use "std/sys.rapid";
+use "std/ds.rapid";
+fn main() {
+    io::out(math::Const::PI > 3.14);                       // 1
+    io::out(math::Abs(-7));                         // 7
+    io::out(math::Clamp(15, 0, 10));                // 10
+    io::out(math::Int::Gcd(84, 36));                     // 12
+    io::out(math::Int::Lcm(4, 6));                       // 12
+    io::out(math::PowInt(2, 10));                   // 1024
+    io::out(math::Int::IsPrime(97));                     // 1
+    io::out(sys::Args::Count() >= 1);                     // 1
+    io::out(len(sys::Args::Get(0)) > 0);                // 1
+    io::out(sys::Env::Has("NO_SUCH_VAR_XYZ"));       // 0
+    sys::Rand::Seed(42);
+    var a: int = sys::Rand::Int(1000);
+    sys::Rand::Seed(42);
+    io::out(a == sys::Rand::Int(1000));              // 1
+    io::out(sys::Time::Now() > 1000000);                // 1
+    var s: ds::Stack = ds::Stack::New();
+    s = ds::Stack::Push(s, 1); s = ds::Stack::Push(s, 2); s = ds::Stack::Push(s, 3);
+    io::out(ds::Stack::Top(s));                     // 3
+    s = ds::Stack::Pop(s);
+    io::out(ds::Stack::Top(s));                     // 2
+    io::out(ds::Stack::Len(s));                     // 2
+    var q: ds::Queue = ds::Queue::New();
+    q = ds::Queue::Push(q, 10); q = ds::Queue::Push(q, 20);
+    io::out(ds::Queue::Front(q));                   // 10
+    q = ds::Queue::Pop(q);
+    io::out(ds::Queue::Len(q));                     // 1
+    io::out(ds::Queue::Front(q));                   // 20
+    var st: ds::Set = ds::Set::New();
+    st = ds::Set::Add(st, 5);
+    st = ds::Set::Add(st, 5);
+    st = ds::Set::Add(st, 9);
+    io::out(ds::Set::Len(st));                      // 2
+    io::out(ds::Set::Has(st, 9));                   // 1
+    io::out(ds::Set::Has(st, 4));                   // 0
+    return;
+}

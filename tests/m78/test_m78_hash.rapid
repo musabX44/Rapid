@@ -1,0 +1,27 @@
+// M78: std/hash — kod özeti (MD5, SHA-1, SHA-256, SHA-512).
+use "std/hash.rapid";
+
+fn main() {
+    // string varyantları
+    io::out(hash::Md5("abc"));
+    io::out(hash::Sha1("abc"));
+    io::out(hash::Sha256("abc"));
+    io::out(hash::Sha512("abc"));
+    io::out(hash::Md5(""));
+    io::out(hash::Sha256(""));
+
+    // list<byte> varyantları
+    var data: list<byte> = [];
+    push(data, 97); // 'a'
+    push(data, 98); // 'b'
+    push(data, 99); // 'c'
+    io::out(hash::Md5Bytes(data));
+    io::out(hash::Sha1Bytes(data));
+    io::out(hash::Sha256Bytes(data));
+    io::out(hash::Sha512Bytes(data));
+
+    // boş liste
+    var empty: list<byte> = [];
+    io::out(hash::Md5Bytes(empty));
+    io::out(hash::Sha256Bytes(empty));
+}

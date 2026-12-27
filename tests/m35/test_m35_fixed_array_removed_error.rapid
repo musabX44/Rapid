@@ -1,0 +1,6 @@
+// M35: sabit boyutlu dizi tipi `int[5]` hala reddedilir; `int[]` artik
+// yalnizca dilim (slice) tipidir. Derleme hata vermeli.
+fn main() {
+    var a: int[5] = [10, 20, 30, 40, 50];
+    io::out(a[0]);
+}

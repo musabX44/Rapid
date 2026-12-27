@@ -1,0 +1,19 @@
+use "std/std.rapid";
+fn main() {
+    io::out(toDouble("2.5") * 2.0);          // 5
+    io::out(toDouble("0.3"));                // 0.3
+    io::out(toDouble("-1e3"));               // -1000
+    io::out(toDouble("abc"));                // 0
+    io::out(toFloat("1.25"));                // 1.25
+    io::out(toString(true));                 // true
+    io::out(toString(false));                // false
+    io::out(toString(uint64(18446744073709551615)));   // 18446744073709551615
+    io::out(toHex(255));                     // ff
+    io::out(toBinary(5));                    // 101
+    io::out(toStringBase(-255, 16));         // -ff
+    io::out(toIntBase("ff", 16));            // 255
+    io::out(toIntBase("1010", 2));           // 10
+    io::out(toIntBase("zz", 36));            // 1295
+    io::out(toInt("42") + 1);                // 43
+    return;
+}

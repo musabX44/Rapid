@@ -1,0 +1,5 @@
+// EXPECT-ERROR: header dosyasi bulunamadi: no_such_header_xyz.h
+header "no_such_header_xyz.h";
+fn main() {
+    return;
+}

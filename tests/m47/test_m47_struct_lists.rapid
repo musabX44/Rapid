@@ -1,0 +1,39 @@
+// A3: yapi alanindaki listeler yapiya aittir; kopya derindir, atama eskisini birakir.
+struct Bag { xs: list<int>; n: int; }
+fn grow(p: Bag): int {
+    p.xs = [9, 9];
+    return len(p.xs);
+}
+fn replace(p: Bag): Bag {
+    p.xs = [7];
+    return p;
+}
+fn mk(k: int): Bag {
+    var t: Bag = Bag { xs: [k, k], n: k };
+    return t;
+}
+fn main() {
+    var b: Bag = Bag { xs: [1, 2, 3], n: 7 };
+    io::out(len(b.xs));
+    io::out(b.n);
+    var c: Bag = b;
+    c.xs = [1, 2, 3, 4];
+    io::out(len(b.xs));
+    io::out(len(c.xs));
+    io::out(grow(b));
+    io::out(len(b.xs));
+    var d: Bag = replace(b);
+    io::out(d.xs[0]);
+    io::out(len(b.xs));
+    b.xs = [5, 6];
+    io::out(b.xs[1]);
+    var e: Bag = mk(3);
+    io::out(e.xs[1] + e.n);
+    var i: int = 0;
+    while (i < 3) {
+        var tmp: Bag = Bag { xs: [i], n: i };
+        io::out(tmp.xs[0]);
+        i++;
+    }
+    return;
+}

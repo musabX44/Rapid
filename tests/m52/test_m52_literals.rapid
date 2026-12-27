@@ -1,0 +1,14 @@
+fn main() {
+    io::out(0xFF);              // 255
+    io::out(0xff_ff);           // 65535
+    io::out(0b101);             // 5
+    io::out(0B1111_0000);       // 240
+    io::out(1_000_000);         // 1000000
+    io::out(0xFFFFFFFFFFFFFFFF == -1);   // ubig literal -> uint64 bit pattern; checked below
+    var u: uint64 = 0xFFFFFFFFFFFFFFFF;
+    io::out(u);                 // 18446744073709551615
+    io::out(-0x10);             // -16
+    io::out(0);                 // 0
+    io::out(0x7FFFFFFFFFFFFFFF); // 9223372036854775807
+    return;
+}

@@ -1,0 +1,39 @@
+// M35-arraylib: map/filter/reduce/forEach/equals/slice/concat.
+// Beklenen cikti: 0 2 4 6 8 10 | 0 2 4 | 15 | 0 1 2 3 4 5 | 1 | 0 | 1 2 3 | 0 2 4 1 2 3
+use "std/vec.rapid" as vec;
+
+fn timesTwo(x: int): int { return x * 2; }
+fn isEven(x: int): int { if (x % 2 == 0) { return 1; } return 0; }
+fn addUp(a: int, b: int): int { return a + b; }
+fn printer(x: int): int { io::out(x); return 0; }
+
+fn main() {
+    var a: vec::IntVec = vec::Int::Range(0, 6);
+
+    var doubled: vec::IntVec = vec::Int::Map(a, timesTwo);
+    vec::Int::Print(doubled);
+
+    var evens: vec::IntVec = vec::Int::Filter(a, isEven);
+    vec::Int::Print(evens);
+
+    io::out(vec::Int::Reduce(a, addUp, 0));
+
+    vec::Int::ForEach(a, printer);
+
+    var b: vec::IntVec = vec::Int::Range(0, 6);
+    io::out(vec::Int::Equals(a, b));
+    io::out(vec::Int::Equals(a, evens));
+
+    var mid: vec::IntVec = vec::Int::Slice(a, 1, 4);
+    vec::Int::Print(mid);
+
+    var cat: vec::IntVec = vec::Int::Concat(evens, mid);
+    vec::Int::Print(cat);
+
+    vec::Int::Free(a);
+    vec::Int::Free(doubled);
+    vec::Int::Free(evens);
+    vec::Int::Free(b);
+    vec::Int::Free(mid);
+    vec::Int::Free(cat);
+}

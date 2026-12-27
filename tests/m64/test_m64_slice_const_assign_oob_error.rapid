@@ -1,0 +1,6 @@
+// EXPECT-ERROR: out of bounds (compile-time constant)
+use "std/std.rapid";
+fn main() {
+    var a: int[] = [1, 2];
+    a[2] = 7;
+}

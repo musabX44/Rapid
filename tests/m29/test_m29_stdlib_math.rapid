@@ -1,0 +1,11 @@
+// Bu dosyada tek bir C/FFI ifadesi bile YOK — sadece std kütüphanesini
+// import edip normal Rapid fonksiyonlarıymış gibi kullanıyoruz.
+use "std/math.rapid";
+
+fn main() {
+    io::out(math::Sqrt(2.0));      // 1.41421
+    io::out(math::Pow(2.0, 10.0)); // 1024
+    io::out(math::Floor(3.9));     // 3
+    io::out(math::Ceil(3.1));      // 4
+    io::out(math::Abs(0.0 - 5.5)); // 5.5
+}

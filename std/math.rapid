@@ -1,0 +1,144 @@
+module math;
+// std/math.rapid — matematik sabitleri ve fonksiyonlari (libm tabanli).
+//
+// Kullanim:
+//     use "std/math.rapid";           // math::Sqrt(2.0), math::Const::PI
+//     use "std/math.rapid" as m;      // m::Sqrt(2.0), m::Const::PI
+//
+// Tum cagrilar `math::AltModul::Fonksiyon` bicimindedir.
+
+// ---- Const: sabitler -------------------------------------------------------
+const Const__PI: double = 3.141592653589793;
+const Const__E: double = 2.718281828459045;
+const Const__TAU: double = 6.283185307179586;
+
+// ---- kok, kuvvet -----------------------------------------------------------
+keyword Sqrt(x: double): double  => extern "sqrt"  from "m";
+keyword Cbrt(x: double): double  => extern "cbrt"  from "m";
+keyword Pow(x: double, y: double): double => extern "pow" from "m";
+keyword Hypot(x: double, y: double): double => extern "hypot" from "m";
+
+// ---- yuvarlama -------------------------------------------------------------
+keyword Floor(x: double): double => extern "floor" from "m";
+keyword Ceil(x: double): double  => extern "ceil"  from "m";
+keyword Round(x: double): double => extern "round" from "m";
+keyword Trunc(x: double): double => extern "trunc" from "m";
+
+// ---- trigonometri ----------------------------------------------------------
+keyword Sin(x: double): double   => extern "sin"   from "m";
+keyword Cos(x: double): double   => extern "cos"   from "m";
+keyword Tan(x: double): double   => extern "tan"   from "m";
+keyword Asin(x: double): double  => extern "asin"  from "m";
+keyword Acos(x: double): double  => extern "acos"  from "m";
+keyword Atan(x: double): double  => extern "atan"  from "m";
+keyword Atan2(y: double, x: double): double => extern "atan2" from "m";
+
+// ---- hiperbolik ------------------------------------------------------------
+keyword Sinh(x: double): double  => extern "sinh"  from "m";
+keyword Cosh(x: double): double  => extern "cosh"  from "m";
+keyword Tanh(x: double): double  => extern "tanh"  from "m";
+
+// ---- ustel / logaritmik ----------------------------------------------------
+keyword Exp(x: double): double   => extern "exp"   from "m";
+keyword Exp2(x: double): double  => extern "exp2"  from "m";
+keyword Log(x: double): double   => extern "log"   from "m";
+keyword Log2(x: double): double  => extern "log2"  from "m";
+keyword Log10(x: double): double => extern "log10" from "m";
+
+// ---- kalan / isaret (libm) -------------------------------------------------
+keyword Fmod(x: double, y: double): double => extern "fmod" from "m";
+keyword Copysign(x: double, y: double): double => extern "copysign" from "m";
+
+// ---- ustel tamsayi ---------------------------------------------------------
+fn PowInt(b: int, e: int): int {
+    if (e < 0) { return 0; }
+    var r: int = 1;
+    var i: int = 0;
+    while (i < e) {
+        r = r * b;
+        i++;
+    }
+    return r;
+}
+
+// ---- mutlak deger ----------------------------------------------------------
+fn Abs(x: int): int {
+    if (x < 0) { return -x; }
+    return x;
+}
+fn Abs(x: double): double {
+    if (x < 0.0) { return -x; }
+    return x;
+}
+
+// ---- min / max / clamp / sign ----------------------------------------------
+fn Min(a: int, b: int): int {
+    if (a < b) { return a; }
+    return b;
+}
+fn Min(a: double, b: double): double {
+    if (a < b) { return a; }
+    return b;
+}
+fn Max(a: int, b: int): int {
+    if (a > b) { return a; }
+    return b;
+}
+fn Max(a: double, b: double): double {
+    if (a > b) { return a; }
+    return b;
+}
+fn Clamp(x: double, lo: double, hi: double): double {
+    if (x < lo) { return lo; }
+    if (x > hi) { return hi; }
+    return x;
+}
+fn Clamp(x: int, lo: int, hi: int): int {
+    if (x < lo) { return lo; }
+    if (x > hi) { return hi; }
+    return x;
+}
+fn Sign(x: double): double {
+    if (x < 0.0) { return -1.0; }
+    if (x > 0.0) { return 1.0; }
+    return 0.0;
+}
+fn Sign(x: int): int {
+    if (x < 0) { return -1; }
+    if (x > 0) { return 1; }
+    return 0;
+}
+
+// ---- tamsayi yardimcilari --------------------------------------------------
+fn Int__Gcd(a: int, b: int): int {
+    var x: int = math::Abs(a);
+    var y: int = math::Abs(b);
+    while (y != 0) {
+        var t: int = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+fn Int__Lcm(a: int, b: int): int {
+    if (a == 0 || b == 0) { return 0; }
+    return math::Abs(a / math::Int::Gcd(a, b) * b);
+}
+fn Int__IsPrime(n: int): bool {
+    if (n < 2) { return false; }
+    var d: int = 2;
+    while (d * d <= n) {
+        if (n % d == 0) { return false; }
+        d++;
+    }
+    return true;
+}
+
+// ---- sayi kontrolu ---------------------------------------------------------
+fn Check__IsNaN(x: double): bool {
+    return x != x;
+}
+fn Check__IsInf(x: double): bool {
+    if (x != x) { return false; }
+    return x * 0.0 != 0.0;
+}

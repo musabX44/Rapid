@@ -1,0 +1,1 @@
+fn main(){ io::out(0.1 + 0.2); io::out(2.5); var f: float = 1.5; io::out(f); io::out(1.0); return; }

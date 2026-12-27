@@ -1,0 +1,20 @@
+// M61: argumani geri donduren bir extern cagrinin sonucu atilirsa, bellek
+// bloku serbest birakilmamali (eski kodda free-listesi bozuluyordu).
+keyword memcpy(dst: string, src: string, n: int): string => extern "memcpy";
+keyword memset(dst: string, c: int, n: int): string => extern "memset";
+keyword malloc(size: int): string => extern "malloc";
+fn main() {
+    var s: string = "hello";
+    var d: string = malloc(6);
+    memcpy(d, s, 5);
+    d[5] = 0;
+    io::out(d);
+    memset(d, 0, 6);
+    var e: string = malloc(20);
+    var f: string = malloc(20);
+    memset(e, 0, 20);
+    memset(f, 0, 20);
+    io::out(len(d));
+    io::out(len(e) + len(f) >= 0);
+    return;
+}

@@ -1,0 +1,3 @@
+// EXPECT-ERROR: unterminated block comment
+/* kapanmayan yorum
+fn main() { io::out(1); }

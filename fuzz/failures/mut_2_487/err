@@ -1,0 +1,56 @@
+=================================================================
+==53707==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x52100003e500 at pc 0x55ae3d603ff2 bp 0x7ee4c15e5800 sp 0x7ee4c15e57f0
+READ of size 1 at 0x52100003e500 thread T0
+    #0 0x55ae3d603ff1 in scan_top_level /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:1057
+    #1 0x55ae3d608a51 in resolve_file /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:1607
+    #2 0x55ae3d60b987 in resolve_modules /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:1816
+    #3 0x55ae3d54ac2f in main /workspace/chats/2be6f3816a4362827d265601/rapidc/src/main.c:358
+    #4 0x7eda8cd081c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x7eda8cd0828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #6 0x55ae3d546d64 in _start (/workspace/chats/2be6f3816a4362827d265601/rapidc/rapidc-asan+0x1b6d64) (BuildId: 3302a1a9909f7e35d367e91e59ee751b26ffbe1e)
+
+0x52100003e500 is located 0 bytes after 4096-byte region [0x52100003d500,0x52100003e500)
+allocated by thread T0 here:
+    #0 0x7eda8d6049c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x55ae3d5f52ac in buf_init /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:30
+    #2 0x55ae3d5fa7b7 in strip_comments /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:523
+    #3 0x55ae3d608a1c in resolve_file /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:1603
+    #4 0x55ae3d60b987 in resolve_modules /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:1816
+    #5 0x55ae3d54ac2f in main /workspace/chats/2be6f3816a4362827d265601/rapidc/src/main.c:358
+    #6 0x7eda8cd081c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #7 0x7eda8cd0828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x55ae3d546d64 in _start (/workspace/chats/2be6f3816a4362827d265601/rapidc/rapidc-asan+0x1b6d64) (BuildId: 3302a1a9909f7e35d367e91e59ee751b26ffbe1e)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/chats/2be6f3816a4362827d265601/rapidc/src/module.c:1057 in scan_top_level
+Shadow bytes around the buggy address:
+  0x52100003e280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x52100003e300: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x52100003e380: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x52100003e400: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x52100003e480: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x52100003e500:[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x52100003e580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x52100003e600: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x52100003e680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x52100003e700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x52100003e780: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==53707==ABORTING

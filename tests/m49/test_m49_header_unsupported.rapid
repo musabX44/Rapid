@@ -1,0 +1,8 @@
+// EXPECT-ERROR: call to undefined function: dbl_out
+// T** cikti parametresi header okuyucusunun kapsaminda degil: prototip atlanir,
+// cagri "call to undefined function" olarak raporlanir.
+header "unsupported_proto.h";
+fn main() {
+    var x: int = dbl_out(3);
+    return;
+}

@@ -1,0 +1,24 @@
+use "std/std.rapid";
+fn sum(xs: int[]): int {
+    var t: int = 0;
+    for (var i: int = 0; i < len(xs); i++) { t = t + xs[i]; }
+    return t;
+}
+fn bump(xs: int[]): void { xs[0] = xs[0] + 100; }
+fn main() {
+    var a: int[] = [1, 2, 3, 4];
+    io::out(len(a));
+    io::out(sum(a));
+    bump(a);
+    io::out(a[0]);
+    var l: list<int> = [10, 20, 30];
+    io::out(sum(l));
+    io::out(len(l));
+    var t: int = 0;
+    for (v in a) { t = t + v; }
+    io::out(t);
+    var d: double[] = [1.5, 2.5];
+    io::out(len(d));
+    io::out(d[1]);
+    io::out(sum([5, 6, 7]));
+}

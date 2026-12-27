@@ -1,0 +1,14 @@
+// M45: PIT zamanlayici kesmesi. 20 tik (~200 ms) beklemeden sonra
+// tik sayaci en az 20 artmis olmali.
+keyword rf_irq_get_ticks(): int => extern "rf_irq_get_ticks";
+keyword rf_irq_wait_ticks(n: int): int => extern "rf_irq_wait_ticks";
+
+fn main() {
+    var t0: int = rf_irq_get_ticks();
+    var t1: int = rf_irq_wait_ticks(20);
+    if (t1 - t0 >= 20) {
+        io::out("timer ok");
+    } else {
+        io::out("timer fail");
+    }
+}

@@ -1,0 +1,35 @@
+use "std/std.rapid";
+
+struct Point { x: int; y: int; }
+struct Line { a: Point; b: Point; }
+
+fn sumx(ps: Point[]): int {
+    var t: int = 0;
+    for (p in ps) { t = t + p.x; }
+    return t;
+}
+
+fn mk(): Point[] {
+    var a: Point[] = [Point{x: 1, y: 2}, Point{x: 3, y: 4}];
+    return a;
+}
+
+fn main() {
+    var a: Point[] = mk();
+    io::out(len(a));
+    io::out(sumx(a));
+    a[0].x = 9;
+    a[1].y += 10;
+    io::out(a[0].x);
+    io::out(a[0].y);
+    io::out(a[1].x);
+    io::out(a[1].y);
+    var b: Point = a[0];
+    b.x = 100;
+    io::out(a[0].x);
+    var l: Line[] = [Line{a: Point{x: 5, y: 6}, b: Point{x: 7, y: 8}}];
+    io::out(l[0].b.y);
+    l[0].a.x = 55;
+    io::out(l[0].a.x);
+    io::out(mk()[1].y);
+}

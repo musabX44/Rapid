@@ -1,0 +1,20 @@
+struct P { x: int; y: int; }
+
+fn setFirst(ps: P[]): void {
+    ps[0] = P{x: 42, y: 43};
+}
+
+fn main() {
+    var a: P[] = [P{x: 1, y: 2}, P{x: 3, y: 4}];
+    setFirst(a);
+    io::out(a[0].x);
+    io::out(a[0].y);
+    var p: P = P{x: 8, y: 9};
+    a[1] = p;
+    p.x = 77;
+    io::out(a[1].x);
+    io::out(a[1].y);
+    a[1].x = 12;
+    io::out(p.x);
+    io::out(a[1].x);
+}

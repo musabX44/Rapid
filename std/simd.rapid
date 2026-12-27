@@ -1,0 +1,204 @@
+module simd;
+// std/simd.rapid: 256-bit AVX2/FMA vektorleri icin kutuphane sarmalayicilari.
+// Kullanim: use "std/simd.rapid";  var v: f64x4 = simd::F64::Load(p);
+// Tasarim: deger tipi vektorler; operatorler (+ - * / & | ^ << >> ve
+// karsilastirmalar) dil tarafindan desteklenir; bu dosya yukleme/depolama,
+// azaltma ve ozel islemler icindir. Bilgi: simd::Info::HasAvx2().
+
+extern fn rapidc_simd_f64x4_set(a: double, b: double, c: double, d: double): f64x4;
+extern fn rapidc_simd_f32x8_set(a: float, b: float, c: float, d: float, e: float, f: float, g: float, h: float): f32x8;
+extern fn rapidc_simd_f64x4_load(p: double*): f64x4;
+extern fn rapidc_simd_f64x4_store(p: double*, v: f64x4): void;
+extern fn rapidc_simd_f64x4_zero(): f64x4;
+extern fn rapidc_simd_f64x4_splat(x: double): f64x4;
+extern fn rapidc_simd_f64x4_get(v: f64x4, i: int): double;
+extern fn rapidc_simd_f64x4_put(v: f64x4, i: int, x: double): f64x4;
+extern fn rapidc_simd_f64x4_sum(v: f64x4): double;
+extern fn rapidc_simd_f64x4_min(a: f64x4, b: f64x4): f64x4;
+extern fn rapidc_simd_f64x4_max(a: f64x4, b: f64x4): f64x4;
+extern fn rapidc_simd_f64x4_sqrt(v: f64x4): f64x4;
+extern fn rapidc_simd_f64x4_abs(v: f64x4): f64x4;
+extern fn rapidc_simd_f32x8_load(p: float*): f32x8;
+extern fn rapidc_simd_f32x8_store(p: float*, v: f32x8): void;
+extern fn rapidc_simd_f32x8_zero(): f32x8;
+extern fn rapidc_simd_f32x8_splat(x: float): f32x8;
+extern fn rapidc_simd_f32x8_get(v: f32x8, i: int): double;
+extern fn rapidc_simd_f32x8_put(v: f32x8, i: int, x: float): f32x8;
+extern fn rapidc_simd_f32x8_sum(v: f32x8): double;
+extern fn rapidc_simd_f32x8_min(a: f32x8, b: f32x8): f32x8;
+extern fn rapidc_simd_f32x8_max(a: f32x8, b: f32x8): f32x8;
+extern fn rapidc_simd_f32x8_sqrt(v: f32x8): f32x8;
+extern fn rapidc_simd_f32x8_abs(v: f32x8): f32x8;
+extern fn rapidc_simd_i32x8_load(p: int32*): i32x8;
+extern fn rapidc_simd_i32x8_store(p: int32*, v: i32x8): void;
+extern fn rapidc_simd_i32x8_zero(): i32x8;
+extern fn rapidc_simd_i32x8_splat(x: int32): i32x8;
+extern fn rapidc_simd_i32x8_get(v: i32x8, i: int): int;
+extern fn rapidc_simd_i32x8_put(v: i32x8, i: int, x: int32): i32x8;
+extern fn rapidc_simd_i32x8_sum(v: i32x8): int;
+extern fn rapidc_simd_i32x8_min(a: i32x8, b: i32x8): i32x8;
+extern fn rapidc_simd_i32x8_max(a: i32x8, b: i32x8): i32x8;
+extern fn rapidc_simd_i32x8_abs(v: i32x8): i32x8;
+extern fn rapidc_simd_i64x4_load(p: int*): i64x4;
+extern fn rapidc_simd_i64x4_store(p: int*, v: i64x4): void;
+extern fn rapidc_simd_i64x4_zero(): i64x4;
+extern fn rapidc_simd_i64x4_splat(x: int): i64x4;
+extern fn rapidc_simd_i64x4_get(v: i64x4, i: int): int;
+extern fn rapidc_simd_i64x4_put(v: i64x4, i: int, x: int): i64x4;
+extern fn rapidc_simd_i64x4_sum(v: i64x4): int;
+extern fn rapidc_simd_i64x4_min(a: i64x4, b: i64x4): i64x4;
+extern fn rapidc_simd_i64x4_max(a: i64x4, b: i64x4): i64x4;
+extern fn rapidc_simd_i64x4_abs(v: i64x4): i64x4;
+extern fn rapidc_simd_u32x8_load(p: uint32*): u32x8;
+extern fn rapidc_simd_u32x8_store(p: uint32*, v: u32x8): void;
+extern fn rapidc_simd_u32x8_zero(): u32x8;
+extern fn rapidc_simd_u32x8_splat(x: uint32): u32x8;
+extern fn rapidc_simd_u32x8_get(v: u32x8, i: int): int;
+extern fn rapidc_simd_u32x8_put(v: u32x8, i: int, x: uint32): u32x8;
+extern fn rapidc_simd_u32x8_sum(v: u32x8): int;
+extern fn rapidc_simd_u32x8_min(a: u32x8, b: u32x8): u32x8;
+extern fn rapidc_simd_u32x8_max(a: u32x8, b: u32x8): u32x8;
+extern fn rapidc_simd_u8x32_load(p: uint8*): u8x32;
+extern fn rapidc_simd_u8x32_store(p: uint8*, v: u8x32): void;
+extern fn rapidc_simd_u8x32_zero(): u8x32;
+extern fn rapidc_simd_u8x32_splat(x: uint8): u8x32;
+extern fn rapidc_simd_u8x32_get(v: u8x32, i: int): int;
+extern fn rapidc_simd_u8x32_put(v: u8x32, i: int, x: uint8): u8x32;
+extern fn rapidc_simd_u8x32_sum(v: u8x32): int;
+extern fn rapidc_simd_u8x32_min(a: u8x32, b: u8x32): u8x32;
+extern fn rapidc_simd_u8x32_max(a: u8x32, b: u8x32): u8x32;
+extern fn rapidc_simd_f64x4_converttof32(v: f64x4): f32x8;
+extern fn rapidc_simd_f32x8_converttof64(v: f32x8): f64x4;
+extern fn rapidc_simd_i32x8_converttof64(v: i32x8): f64x4;
+extern fn rapidc_simd_f64x4_select(m: i64x4, a: f64x4, b: f64x4): f64x4;
+extern fn rapidc_simd_f32x8_select(m: i32x8, a: f32x8, b: f32x8): f32x8;
+extern fn rapidc_simd_i32x8_select(m: i32x8, a: i32x8, b: i32x8): i32x8;
+extern fn rapidc_simd_i64x4_select(m: i64x4, a: i64x4, b: i64x4): i64x4;
+extern fn rapidc_simd_u32x8_select(m: i32x8, a: u32x8, b: u32x8): u32x8;
+extern fn rapidc_simd_u8x32_select(m: u8x32, a: u8x32, b: u8x32): u8x32;
+extern fn rapidc_simd_f64x4_fma_muladd(a: f64x4, b: f64x4, c: f64x4): f64x4;
+extern fn rapidc_simd_f64x4_fma_mulsub(a: f64x4, b: f64x4, c: f64x4): f64x4;
+
+extern fn rapidc_simd_f64x8_add(a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_sub(a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_mul(a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_div(a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_neg(a: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_load(p: double*): f64x8;
+extern fn rapidc_simd_f64x8_store(p: double*, v: f64x8): void;
+extern fn rapidc_simd_f64x8_zero(): f64x8;
+extern fn rapidc_simd_f64x8_splat(x: double): f64x8;
+extern fn rapidc_simd_f64x8_get(v: f64x8, i: int): double;
+extern fn rapidc_simd_f64x8_put(v: f64x8, i: int, x: double): f64x8;
+extern fn rapidc_simd_f64x8_sum(v: f64x8): double;
+extern fn rapidc_simd_f64x8_min(a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_max(a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_sqrt(v: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_abs(v: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_select(m: i64x8, a: f64x8, b: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_fma_muladd(a: f64x8, b: f64x8, c: f64x8): f64x8;
+extern fn rapidc_simd_f64x8_fma_mulsub(a: f64x8, b: f64x8, c: f64x8): f64x8;
+extern fn rapidc_simd_f32x8_fma_muladd(a: f32x8, b: f32x8, c: f32x8): f32x8;
+extern fn rapidc_simd_f32x8_fma_mulsub(a: f32x8, b: f32x8, c: f32x8): f32x8;
+
+fn F64__Set(a: double, b: double, c: double, d: double): f64x4 { return rapidc_simd_f64x4_set(a, b, c, d); }
+fn F32__Set(a: float, b: float, c: float, d: float, e: float, f: float, g: float, h: float): f32x8 { return rapidc_simd_f32x8_set(a, b, c, d, e, f, g, h); }
+
+fn F64__Load(p: double*): f64x4 { return rapidc_simd_f64x4_load(p); }
+fn F64__Store(p: double*, v: f64x4): void { return rapidc_simd_f64x4_store(p, v); }
+fn F64__Zero(): f64x4 { return rapidc_simd_f64x4_zero(); }
+fn F64__Splat(x: double): f64x4 { return rapidc_simd_f64x4_splat(x); }
+fn F64__Get(v: f64x4, i: int): double { return rapidc_simd_f64x4_get(v, i); }
+fn F64__Put(v: f64x4, i: int, x: double): f64x4 { return rapidc_simd_f64x4_put(v, i, x); }
+fn F64__Sum(v: f64x4): double { return rapidc_simd_f64x4_sum(v); }
+fn F64__Min(a: f64x4, b: f64x4): f64x4 { return rapidc_simd_f64x4_min(a, b); }
+fn F64__Max(a: f64x4, b: f64x4): f64x4 { return rapidc_simd_f64x4_max(a, b); }
+fn F64__Sqrt(v: f64x4): f64x4 { return rapidc_simd_f64x4_sqrt(v); }
+fn F64__Abs(v: f64x4): f64x4 { return rapidc_simd_f64x4_abs(v); }
+
+fn F64x8__Load(p: double*): f64x8 { return rapidc_simd_f64x8_load(p); }
+fn F64x8__Store(p: double*, v: f64x8): void { return rapidc_simd_f64x8_store(p, v); }
+fn F64x8__Zero(): f64x8 { return rapidc_simd_f64x8_zero(); }
+fn F64x8__Splat(x: double): f64x8 { return rapidc_simd_f64x8_splat(x); }
+fn F64x8__Get(v: f64x8, i: int): double { return rapidc_simd_f64x8_get(v, i); }
+fn F64x8__Put(v: f64x8, i: int, x: double): f64x8 { return rapidc_simd_f64x8_put(v, i, x); }
+fn F64x8__Sum(v: f64x8): double { return rapidc_simd_f64x8_sum(v); }
+fn F64x8__Min(a: f64x8, b: f64x8): f64x8 { return rapidc_simd_f64x8_min(a, b); }
+fn F64x8__Max(a: f64x8, b: f64x8): f64x8 { return rapidc_simd_f64x8_max(a, b); }
+fn F64x8__Sqrt(v: f64x8): f64x8 { return rapidc_simd_f64x8_sqrt(v); }
+fn F64x8__Abs(v: f64x8): f64x8 { return rapidc_simd_f64x8_abs(v); }
+fn F64x8__Select(m: i64x8, a: f64x8, b: f64x8): f64x8 { return rapidc_simd_f64x8_select(m, a, b); }
+fn F32__Load(p: float*): f32x8 { return rapidc_simd_f32x8_load(p); }
+fn F32__Store(p: float*, v: f32x8): void { return rapidc_simd_f32x8_store(p, v); }
+fn F32__Zero(): f32x8 { return rapidc_simd_f32x8_zero(); }
+fn F32__Splat(x: float): f32x8 { return rapidc_simd_f32x8_splat(x); }
+fn F32__Get(v: f32x8, i: int): double { return rapidc_simd_f32x8_get(v, i); }
+fn F32__Put(v: f32x8, i: int, x: float): f32x8 { return rapidc_simd_f32x8_put(v, i, x); }
+fn F32__Sum(v: f32x8): double { return rapidc_simd_f32x8_sum(v); }
+fn F32__Min(a: f32x8, b: f32x8): f32x8 { return rapidc_simd_f32x8_min(a, b); }
+fn F32__Max(a: f32x8, b: f32x8): f32x8 { return rapidc_simd_f32x8_max(a, b); }
+fn F32__Sqrt(v: f32x8): f32x8 { return rapidc_simd_f32x8_sqrt(v); }
+fn F32__Abs(v: f32x8): f32x8 { return rapidc_simd_f32x8_abs(v); }
+
+fn I32__Load(p: int32*): i32x8 { return rapidc_simd_i32x8_load(p); }
+fn I32__Store(p: int32*, v: i32x8): void { return rapidc_simd_i32x8_store(p, v); }
+fn I32__Zero(): i32x8 { return rapidc_simd_i32x8_zero(); }
+fn I32__Splat(x: int32): i32x8 { return rapidc_simd_i32x8_splat(x); }
+fn I32__Get(v: i32x8, i: int): int { return rapidc_simd_i32x8_get(v, i); }
+fn I32__Put(v: i32x8, i: int, x: int32): i32x8 { return rapidc_simd_i32x8_put(v, i, x); }
+fn I32__Sum(v: i32x8): int { return rapidc_simd_i32x8_sum(v); }
+fn I32__Min(a: i32x8, b: i32x8): i32x8 { return rapidc_simd_i32x8_min(a, b); }
+fn I32__Max(a: i32x8, b: i32x8): i32x8 { return rapidc_simd_i32x8_max(a, b); }
+fn I32__Abs(v: i32x8): i32x8 { return rapidc_simd_i32x8_abs(v); }
+
+fn I64__Load(p: int*): i64x4 { return rapidc_simd_i64x4_load(p); }
+fn I64__Store(p: int*, v: i64x4): void { return rapidc_simd_i64x4_store(p, v); }
+fn I64__Zero(): i64x4 { return rapidc_simd_i64x4_zero(); }
+fn I64__Splat(x: int): i64x4 { return rapidc_simd_i64x4_splat(x); }
+fn I64__Get(v: i64x4, i: int): int { return rapidc_simd_i64x4_get(v, i); }
+fn I64__Put(v: i64x4, i: int, x: int): i64x4 { return rapidc_simd_i64x4_put(v, i, x); }
+fn I64__Sum(v: i64x4): int { return rapidc_simd_i64x4_sum(v); }
+fn I64__Min(a: i64x4, b: i64x4): i64x4 { return rapidc_simd_i64x4_min(a, b); }
+fn I64__Max(a: i64x4, b: i64x4): i64x4 { return rapidc_simd_i64x4_max(a, b); }
+fn I64__Abs(v: i64x4): i64x4 { return rapidc_simd_i64x4_abs(v); }
+
+fn U32__Load(p: uint32*): u32x8 { return rapidc_simd_u32x8_load(p); }
+fn U32__Store(p: uint32*, v: u32x8): void { return rapidc_simd_u32x8_store(p, v); }
+fn U32__Zero(): u32x8 { return rapidc_simd_u32x8_zero(); }
+fn U32__Splat(x: uint32): u32x8 { return rapidc_simd_u32x8_splat(x); }
+fn U32__Get(v: u32x8, i: int): int { return rapidc_simd_u32x8_get(v, i); }
+fn U32__Put(v: u32x8, i: int, x: uint32): u32x8 { return rapidc_simd_u32x8_put(v, i, x); }
+fn U32__Sum(v: u32x8): int { return rapidc_simd_u32x8_sum(v); }
+fn U32__Min(a: u32x8, b: u32x8): u32x8 { return rapidc_simd_u32x8_min(a, b); }
+fn U32__Max(a: u32x8, b: u32x8): u32x8 { return rapidc_simd_u32x8_max(a, b); }
+
+fn U8__Load(p: uint8*): u8x32 { return rapidc_simd_u8x32_load(p); }
+fn U8__Store(p: uint8*, v: u8x32): void { return rapidc_simd_u8x32_store(p, v); }
+fn U8__Zero(): u8x32 { return rapidc_simd_u8x32_zero(); }
+fn U8__Splat(x: uint8): u8x32 { return rapidc_simd_u8x32_splat(x); }
+fn U8__Get(v: u8x32, i: int): int { return rapidc_simd_u8x32_get(v, i); }
+fn U8__Put(v: u8x32, i: int, x: uint8): u8x32 { return rapidc_simd_u8x32_put(v, i, x); }
+fn U8__Sum(v: u8x32): int { return rapidc_simd_u8x32_sum(v); }
+fn U8__Min(a: u8x32, b: u8x32): u8x32 { return rapidc_simd_u8x32_min(a, b); }
+fn U8__Max(a: u8x32, b: u8x32): u8x32 { return rapidc_simd_u8x32_max(a, b); }
+
+fn F64__ConvertToF32(v: f64x4): f32x8 { return rapidc_simd_f64x4_converttof32(v); }
+fn F32__ConvertToF64(v: f32x8): f64x4 { return rapidc_simd_f32x8_converttof64(v); }
+fn I32__ConvertToF64(v: i32x8): f64x4 { return rapidc_simd_i32x8_converttof64(v); }
+
+fn F64__Select(m: i64x4, a: f64x4, b: f64x4): f64x4 { return rapidc_simd_f64x4_select(m, a, b); }
+fn F32__Select(m: i32x8, a: f32x8, b: f32x8): f32x8 { return rapidc_simd_f32x8_select(m, a, b); }
+fn I32__Select(m: i32x8, a: i32x8, b: i32x8): i32x8 { return rapidc_simd_i32x8_select(m, a, b); }
+fn I64__Select(m: i64x4, a: i64x4, b: i64x4): i64x4 { return rapidc_simd_i64x4_select(m, a, b); }
+fn U32__Select(m: i32x8, a: u32x8, b: u32x8): u32x8 { return rapidc_simd_u32x8_select(m, a, b); }
+fn U8__Select(m: u8x32, a: u8x32, b: u8x32): u8x32 { return rapidc_simd_u8x32_select(m, a, b); }
+
+fn Fma__MulAdd(a: f64x4, b: f64x4, c: f64x4): f64x4 { return rapidc_simd_f64x4_fma_muladd(a, b, c); }
+fn Fma__MulAdd(a: f32x8, b: f32x8, c: f32x8): f32x8 { return rapidc_simd_f32x8_fma_muladd(a, b, c); }
+fn Fma__MulSub(a: f64x4, b: f64x4, c: f64x4): f64x4 { return rapidc_simd_f64x4_fma_mulsub(a, b, c); }
+fn Fma__MulSub(a: f32x8, b: f32x8, c: f32x8): f32x8 { return rapidc_simd_f32x8_fma_mulsub(a, b, c); }
+
+extern fn rapidc_simd_has_avx2(): int;
+extern fn rapidc_simd_has_fma(): int;
+fn Info__HasAvx2(): int { return rapidc_simd_has_avx2(); }
+fn Info__HasFma(): int { return rapidc_simd_has_fma(); }

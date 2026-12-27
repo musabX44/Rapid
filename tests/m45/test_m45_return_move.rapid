@@ -1,0 +1,16 @@
+// A1: yerel listeyi dondurmek sahipligi cagiranа tasir; yerel serbest birakilmaz.
+fn build(n: int): list<int> {
+    var xs: list<int> = [];
+    var i: int = 0;
+    while (i < n) {
+        push(xs, i * i);
+        i++;
+    }
+    return xs;
+}
+fn main() {
+    var ys: list<int> = build(4);
+    io::out(len(ys));
+    io::out(ys[3]);
+    return;
+}

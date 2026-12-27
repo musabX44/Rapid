@@ -1,0 +1,74 @@
+use "std/std.rapid";
+
+struct P { x: int; y: int; }
+struct Bag { name: string; nums: list<int>; tags: list<string>; pts: list<P>; }
+
+var gf: list<float> = [1.5, 2.5];
+var gd: list<double> = [3.5];
+var gs: list<string> = ["a", "b"];
+var gp: list<P> = [P{x: 1, y: 2}];
+var gb: Bag = Bag{name: "bag", nums: [4, 5], tags: ["x", "y"], pts: [P{x: 7, y: 8}]};
+var gb2: Bag;
+
+fn main() {
+    var fs: list<float> = [1.0, 2.0];
+    push(fs, 3.0);
+    io::out(len(fs));
+    io::out(fs[0]);
+    io::out(fs[2]);
+    fs[1] = 4.0;
+    io::out(fs[1]);
+    var fs2: list<float> = listCopy(fs);
+    push(fs2, 9.0);
+    io::out(len(fs));
+    io::out(len(fs2));
+
+    var ds: list<double> = [0.5, 1.5];
+    push(ds, 2.5);
+    ds[0] = 4.25;
+    io::out(ds[0]);
+    io::out(len(ds));
+    var d2: list<double> = listCopy(ds);
+    io::out(d2[2]);
+
+    var ss: list<string> = ["hi", "there"];
+    push(ss, "!");
+    io::out(ss[0]);
+    io::out(ss[2]);
+    io::out(len(ss));
+    ss[1] = "you";
+    var s2: list<string> = listCopy(ss);
+    io::out(s2[1]);
+
+    var ps: list<P> = [P{x: 1, y: 2}, P{x: 3, y: 4}];
+    push(ps, P{x: 5, y: 6});
+    io::out(ps[0].x);
+    io::out(ps[2].y);
+    ps[1] = P{x: 9, y: 10};
+    io::out(ps[1].y);
+    io::out(len(ps));
+    var p2: list<P> = listCopy(ps);
+    io::out(p2[1].x);
+
+    var tot: int = 0;
+    for (v in ps) { tot = tot + v.x; }
+    io::out(tot);
+
+    io::out(gf[0]);
+    io::out(gd[0]);
+    io::out(gs[1]);
+    io::out(gp[0].x);
+    io::out(gb.name);
+    io::out(gb.nums[0]);
+    io::out(gb.tags[1]);
+    io::out(gb.pts[0].y);
+    io::out(len(gb2.nums));
+    io::out(gb2.name);
+
+    var sv: string = "hey";
+    var sp: string* = &sv;
+    io::out(*sp);
+    *sp = "ok";
+    io::out(sv);
+    return;
+}

@@ -1,0 +1,502 @@
+module vec;
+// std/vec.rapid — dinamik vektorler (int, double, string).
+//
+// Kullanim:
+//     use "std/vec.rapid";
+//     var a: vec::IntVec = vec::Int::New(4);
+//     a = vec::Int::Push(a, 10);
+//     io::out(vec::Int::Get(a, 0));
+//
+// Struct'lar veri isaretcisini (data) tasir; buyuyen islemler sonucu geri
+// dondurur: `a = vec::Int::Push(a, x);`
+
+extern fn rapidc_bounds_check(idx: int, cnt: int, ctx: string): void;
+
+struct IntVec {
+    data: int*;
+    length: int;
+    capacity: int;
+}
+struct DoubleVec {
+    data: double*;
+    length: int;
+    capacity: int;
+}
+struct StringVec {
+    data: string*;
+    length: int;
+    capacity: int;
+}
+
+// =====================================================================
+//                        vec::Int::*
+// =====================================================================
+
+fn Int__New(n: int): IntVec {
+    var v: IntVec;
+    var cap: int = n;
+    if (cap < 4) { cap = 4; }
+    v.data = alloc(cap * 8);
+    v.length = n;
+    v.capacity = cap;
+    var i: int = 0;
+    while (i < n) {
+        v.data[i] = 0;
+        i++;
+    }
+    return v;
+}
+
+fn Int__WithCap(cap: int): IntVec {
+    var v: IntVec;
+    var c: int = cap;
+    if (c < 4) { c = 4; }
+    v.data = alloc(c * 8);
+    v.length = 0;
+    v.capacity = c;
+    return v;
+}
+
+fn Int__Reserve(v: IntVec, want: int): IntVec {
+    if (want <= v.capacity) { return v; }
+    var nc: int = v.capacity;
+    while (nc < want) { nc = nc * 2; }
+    if (nc < 4) { nc = 4; }
+    var nd: int* = alloc(nc * 8);
+    var i: int = 0;
+    while (i < v.length) {
+        nd[i] = v.data[i];
+        i++;
+    }
+    free(v.data);
+    v.data = nd;
+    v.capacity = nc;
+    return v;
+}
+
+fn Int__Push(v: IntVec, x: int): IntVec {
+    if (v.length >= v.capacity) {
+        v = vec::Int::Reserve(v, v.capacity + 1);
+    }
+    v.data[v.length] = x;
+    v.length = v.length + 1;
+    return v;
+}
+
+fn Int__Pop(v: IntVec): IntVec {
+    if (v.length > 0) { v.length = v.length - 1; }
+    return v;
+}
+
+fn Int__Get(v: IntVec, i: int): int {
+    rapidc_bounds_check(i, v.length, "vec::Int::Get");
+    return v.data[i];
+}
+
+fn Int__Set(v: IntVec, i: int, x: int) {
+    rapidc_bounds_check(i, v.length, "vec::Int::Set");
+    v.data[i] = x;
+}
+
+fn Int__Len(v: IntVec): int { return v.length; }
+fn Int__Cap(v: IntVec): int { return v.capacity; }
+fn Int__IsEmpty(v: IntVec): bool { return v.length == 0; }
+
+fn Int__Clear(v: IntVec): IntVec {
+    v.length = 0;
+    return v;
+}
+
+fn Int__DropFront(v: IntVec): IntVec {
+    if (v.length == 0) { return v; }
+    var i: int = 0;
+    while (i + 1 < v.length) {
+        v.data[i] = v.data[i + 1];
+        i++;
+    }
+    v.length = v.length - 1;
+    return v;
+}
+
+fn Int__Insert(v: IntVec, i: int, x: int): IntVec {
+    rapidc_bounds_check(i, v.length + 1, "vec::Int::Insert");
+    if (v.length >= v.capacity) {
+        v = vec::Int::Reserve(v, v.capacity + 1);
+    }
+    var k: int = v.length;
+    while (k > i) {
+        v.data[k] = v.data[k - 1];
+        k--;
+    }
+    v.data[i] = x;
+    v.length = v.length + 1;
+    return v;
+}
+
+fn Int__RemoveAt(v: IntVec, i: int): IntVec {
+    rapidc_bounds_check(i, v.length, "vec::Int::RemoveAt");
+    var k: int = i;
+    while (k + 1 < v.length) {
+        v.data[k] = v.data[k + 1];
+        k++;
+    }
+    v.length = v.length - 1;
+    return v;
+}
+
+fn Int__Swap(v: IntVec, i: int, j: int): IntVec {
+    rapidc_bounds_check(i, v.length, "vec::Int::Swap");
+    rapidc_bounds_check(j, v.length, "vec::Int::Swap");
+    var t: int = v.data[i];
+    v.data[i] = v.data[j];
+    v.data[j] = t;
+    return v;
+}
+
+fn Int__Copy(v: IntVec): IntVec {
+    var out: IntVec = vec::Int::New(v.length);
+    var i: int = 0;
+    while (i < v.length) {
+        out.data[i] = v.data[i];
+        i++;
+    }
+    return out;
+}
+
+fn Int__Free(v: IntVec) {
+    free(v.data);
+}
+
+fn Int__Sort(v: IntVec): IntVec {
+    var i: int = 1;
+    while (i < v.length) {
+        var key: int = v.data[i];
+        var pos: int = i;
+        while (pos > 0 && v.data[pos - 1] > key) {
+            v.data[pos] = v.data[pos - 1];
+            pos--;
+        }
+        v.data[pos] = key;
+        i++;
+    }
+    return v;
+}
+
+fn Int__Reverse(v: IntVec): IntVec {
+    var i: int = 0;
+    var j: int = v.length - 1;
+    while (i < j) {
+        var t: int = v.data[i];
+        v.data[i] = v.data[j];
+        v.data[j] = t;
+        i++;
+        j--;
+    }
+    return v;
+}
+
+fn Int__Sum(v: IntVec): int {
+    var total: int = 0;
+    var i: int = 0;
+    while (i < v.length) {
+        total = total + v.data[i];
+        i++;
+    }
+    return total;
+}
+
+fn Int__Min(v: IntVec): int {
+    if (v.length == 0) { return 0; }
+    var best: int = v.data[0];
+    var i: int = 1;
+    while (i < v.length) {
+        if (v.data[i] < best) { best = v.data[i]; }
+        i++;
+    }
+    return best;
+}
+
+fn Int__Max(v: IntVec): int {
+    if (v.length == 0) { return 0; }
+    var best: int = v.data[0];
+    var i: int = 1;
+    while (i < v.length) {
+        if (v.data[i] > best) { best = v.data[i]; }
+        i++;
+    }
+    return best;
+}
+
+fn Int__Contains(v: IntVec, x: int): bool {
+    var i: int = 0;
+    while (i < v.length) {
+        if (v.data[i] == x) { return true; }
+        i++;
+    }
+    return false;
+}
+
+fn Int__IndexOf(v: IntVec, x: int): int {
+    var i: int = 0;
+    while (i < v.length) {
+        if (v.data[i] == x) { return i; }
+        i++;
+    }
+    return -1;
+}
+
+fn Int__Slice(v: IntVec, startv: int, endv: int): IntVec {
+    var s: int = startv;
+    var e: int = endv;
+    if (s < 0) { s = 0; }
+    if (e > v.length) { e = v.length; }
+    if (s >= e) { return vec::Int::New(0); }
+    var n: int = e - s;
+    var out: IntVec = vec::Int::New(n);
+    var i: int = 0;
+    while (i < n) {
+        out.data[i] = v.data[s + i];
+        i++;
+    }
+    return out;
+}
+
+fn Int__Concat(a: IntVec, b: IntVec): IntVec {
+    var out: IntVec = vec::Int::New(a.length + b.length);
+    var i: int = 0;
+    while (i < a.length) {
+        out.data[i] = a.data[i];
+        i++;
+    }
+    var j: int = 0;
+    while (j < b.length) {
+        out.data[a.length + j] = b.data[j];
+        j++;
+    }
+    return out;
+}
+
+fn Int__Map(v: IntVec, f: fn(int): int): IntVec {
+    var out: IntVec = vec::Int::New(v.length);
+    var i: int = 0;
+    while (i < v.length) {
+        out.data[i] = f(v.data[i]);
+        i++;
+    }
+    return out;
+}
+
+fn Int__Filter(v: IntVec, pred: fn(int): int): IntVec {
+    var out: IntVec = vec::Int::WithCap(v.length);
+    var i: int = 0;
+    while (i < v.length) {
+        if (pred(v.data[i]) != 0) {
+            out = vec::Int::Push(out, v.data[i]);
+        }
+        i++;
+    }
+    return out;
+}
+
+fn Int__Reduce(v: IntVec, f: fn(int, int): int, initial: int): int {
+    var acc: int = initial;
+    var i: int = 0;
+    while (i < v.length) {
+        acc = f(acc, v.data[i]);
+        i++;
+    }
+    return acc;
+}
+
+fn Int__ForEach(v: IntVec, f: fn(int): int) {
+    var i: int = 0;
+    while (i < v.length) {
+        f(v.data[i]);
+        i++;
+    }
+}
+
+fn Int__Equals(a: IntVec, b: IntVec): bool {
+    if (a.length != b.length) { return false; }
+    var i: int = 0;
+    while (i < a.length) {
+        if (a.data[i] != b.data[i]) { return false; }
+        i++;
+    }
+    return true;
+}
+
+fn Int__Print(v: IntVec) {
+    var i: int = 0;
+    while (i < v.length) {
+        io::out(v.data[i]);
+        i++;
+    }
+}
+
+// =====================================================================
+//                        vec::Double::*
+// =====================================================================
+
+fn Double__New(n: int): DoubleVec {
+    var v: DoubleVec;
+    var cap: int = n;
+    if (cap < 4) { cap = 4; }
+    v.data = alloc(cap * 8);
+    v.length = n;
+    v.capacity = cap;
+    var i: int = 0;
+    while (i < n) {
+        v.data[i] = 0.0;
+        i++;
+    }
+    return v;
+}
+
+fn Double__Len(v: DoubleVec): int { return v.length; }
+
+fn Double__Get(v: DoubleVec, i: int): double {
+    rapidc_bounds_check(i, v.length, "vec::Double::Get");
+    return v.data[i];
+}
+
+fn Double__Set(v: DoubleVec, i: int, x: double) {
+    rapidc_bounds_check(i, v.length, "vec::Double::Set");
+    v.data[i] = x;
+}
+
+fn Double__Push(v: DoubleVec, x: double): DoubleVec {
+    if (v.length >= v.capacity) {
+        var nc: int = v.capacity * 2;
+        if (nc < 4) { nc = 4; }
+        var nd: double* = alloc(nc * 8);
+        var i: int = 0;
+        while (i < v.length) {
+            nd[i] = v.data[i];
+            i++;
+        }
+        free(v.data);
+        v.data = nd;
+        v.capacity = nc;
+    }
+    v.data[v.length] = x;
+    v.length = v.length + 1;
+    return v;
+}
+
+fn Double__Free(v: DoubleVec) {
+    free(v.data);
+}
+
+fn Double__Sort(v: DoubleVec): DoubleVec {
+    var i: int = 1;
+    while (i < v.length) {
+        var key: double = v.data[i];
+        var pos: int = i;
+        while (pos > 0 && v.data[pos - 1] > key) {
+            v.data[pos] = v.data[pos - 1];
+            pos--;
+        }
+        v.data[pos] = key;
+        i++;
+    }
+    return v;
+}
+
+fn Double__Print(v: DoubleVec) {
+    var i: int = 0;
+    while (i < v.length) {
+        io::out(v.data[i]);
+        i++;
+    }
+}
+
+// =====================================================================
+//                        vec::String::*
+// =====================================================================
+
+fn String__New(n: int): StringVec {
+    var v: StringVec;
+    var cap: int = n;
+    if (cap < 4) { cap = 4; }
+    v.data = alloc(cap * 8);
+    v.length = n;
+    v.capacity = cap;
+    var i: int = 0;
+    while (i < n) {
+        v.data[i] = "";
+        i++;
+    }
+    return v;
+}
+
+fn String__Len(v: StringVec): int { return v.length; }
+
+fn String__Get(v: StringVec, i: int): string {
+    rapidc_bounds_check(i, v.length, "vec::String::Get");
+    return v.data[i];
+}
+
+fn String__Set(v: StringVec, i: int, x: string) {
+    rapidc_bounds_check(i, v.length, "vec::String::Set");
+    v.data[i] = x;
+}
+
+fn String__Push(v: StringVec, x: string): StringVec {
+    if (v.length >= v.capacity) {
+        var nc: int = v.capacity * 2;
+        if (nc < 4) { nc = 4; }
+        var nd: string* = alloc(nc * 8);
+        var i: int = 0;
+        while (i < v.length) {
+            nd[i] = v.data[i];
+            i++;
+        }
+        free(v.data);
+        v.data = nd;
+        v.capacity = nc;
+    }
+    v.data[v.length] = x;
+    v.length = v.length + 1;
+    return v;
+}
+
+fn String__Free(v: StringVec) {
+    free(v.data);
+}
+
+fn String__Sort(v: StringVec): StringVec {
+    var i: int = 1;
+    while (i < v.length) {
+        var key: string = v.data[i];
+        var pos: int = i;
+        while (pos > 0 && v.data[pos - 1] > key) {
+            v.data[pos] = v.data[pos - 1];
+            pos--;
+        }
+        v.data[pos] = key;
+        i++;
+    }
+    return v;
+}
+
+fn String__Print(v: StringVec) {
+    var i: int = 0;
+    while (i < v.length) {
+        io::out(v.data[i]);
+        i++;
+    }
+}
+
+// ek: [startv, endv) araligi
+fn Int__Range(startv: int, endv: int): IntVec {
+    var n: int = endv - startv;
+    if (n < 0) { n = 0; }
+    var out: IntVec = vec::Int::New(n);
+    var i: int = 0;
+    while (i < n) {
+        out.data[i] = startv + i;
+        i++;
+    }
+    return out;
+}
