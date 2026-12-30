@@ -118,6 +118,84 @@ fn toIntBase(s: string, base: int): int { return rapidc_str_to_radix(s, base); }
 fn toHex(n: int): string { return rapidc_int_to_radix(n, 16); }
 fn toBinary(n: int): string { return rapidc_int_to_radix(n, 2); }
 
+// ---- sayi destegi: hex / binary --------------------------------------------
+// toHex(n, width) / toBinary(n, width): en az width hane, sifir dolgulu.
+// Negatif sayi "-" isaretiyle. Cikti kucuk harfli.
+// fromHex / fromBinary: istege bagli +/- isareti ve 0x / 0b on ekini kabul
+// eder (buyuk/kucuk harf). Gecersiz girdi 0 dondurur.
+extern fn rapidc_char_to_str(b: byte): string;
+
+private fn __stdHexDigit(d: int): string {
+    if (d < 10) {
+        return rapidc_char_to_str(byte(48 + d));
+    }
+    return rapidc_char_to_str(byte(87 + d));
+}
+
+private fn __stdHexVal(c: int): int {
+    if (c >= 48 && c <= 57) { return c - 48; }
+    if (c >= 97 && c <= 102) { return c - 87; }
+    if (c >= 65 && c <= 70) { return c - 55; }
+    return -1;
+}
+
+private fn __stdFormatBase(n: int, width: int, base: int): string {
+    var neg: bool = false;
+    var mag: uint64 = uint64(0);
+    if (n < 0) {
+        neg = true;
+        mag = uint64(0 - (n + 1)) + uint64(1);
+    } else {
+        mag = uint64(n);
+    }
+    var out: string = "";
+    if (mag == uint64(0)) {
+        out = "0";
+    }
+    while (mag > uint64(0)) {
+        var d: int = int(mag % uint64(base));
+        out = __stdHexDigit(d) + out;
+        mag = mag / uint64(base);
+    }
+    while (len(out) < width) {
+        out = "0" + out;
+    }
+    if (neg) {
+        out = "-" + out;
+    }
+    return out;
+}
+
+private fn __stdParseBase(s: string, base: int): int {
+    var i: int = 0;
+    var neg: bool = false;
+    if (i < len(s) && (s[i] == 45 || s[i] == 43)) {
+        neg = s[i] == 45;
+        i++;
+    }
+    if (base == 16 && i + 1 < len(s) && s[i] == 48 && (s[i + 1] == 120 || s[i + 1] == 88)) {
+        i = i + 2;
+    }
+    if (base == 2 && i + 1 < len(s) && s[i] == 48 && (s[i + 1] == 98 || s[i + 1] == 66)) {
+        i = i + 2;
+    }
+    if (i >= len(s)) { return 0; }
+    var acc: int = 0;
+    while (i < len(s)) {
+        var d: int = __stdHexVal(s[i]);
+        if (d < 0 || d >= base) { return 0; }
+        acc = acc * base + d;
+        i++;
+    }
+    if (neg) { return 0 - acc; }
+    return acc;
+}
+
+fn toHex(n: int, width: int): string { return __stdFormatBase(n, width, 16); }
+fn toBinary(n: int, width: int): string { return __stdFormatBase(n, width, 2); }
+fn fromHex(s: string): int { return __stdParseBase(s, 16); }
+fn fromBinary(s: string): int { return __stdParseBase(s, 2); }
+
 // ---- len / listCopy --------------------------------------------------------
 fn len(s: string): int { return rapidc_strlen(s); }
 fn len(xs: list<int>): int { return rapidc_list_len(xs); }
@@ -203,7 +281,11 @@ fn Conv__ToFloat(x: string): float { return toFloat(x); }
 fn Conv__ToStringBase(n: int, base: int): string { return toStringBase(n, base); }
 fn Conv__ToIntBase(s: string, base: int): int { return toIntBase(s, base); }
 fn Conv__ToHex(n: int): string { return toHex(n); }
+fn Conv__ToHex(n: int, width: int): string { return toHex(n, width); }
 fn Conv__ToBinary(n: int): string { return toBinary(n); }
+fn Conv__ToBinary(n: int, width: int): string { return toBinary(n, width); }
+fn Conv__FromHex(s: string): int { return fromHex(s); }
+fn Conv__FromBinary(s: string): int { return fromBinary(s); }
 
 // ---- std::Err::* -----------------------------------------------------------
 fn Err__Last(): int { return lasterr(); }

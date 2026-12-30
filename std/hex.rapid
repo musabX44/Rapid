@@ -1,0 +1,179 @@
+module hex;
+// std/hex.rapid — onaltilik (hex) ve ikilik (binary) kodlama/cozme
+// yardimcilari.
+//
+// Kullanim: use "std/hex.rapid";
+//   hex::Encode::String("Hi")        -> "4869"
+//   hex::Decode::String("4869")      -> "Hi"
+//   hex::Encode::Bytes(data)         -> list<byte> girdisi icin
+//   hex::Int::Format(255, 4)         -> "00ff"
+//   hex::Int::Parse("-0x10")         -> -16
+//   hex::Bin::Format(5, 8)           -> "00000101"
+//   hex::Bin::Parse("0b1011")        -> 11
+//
+// Hex ve binary cikti kucuk harflidir. Cozme hem kucuk hem buyuk harfi
+// kabul eder. Gecersiz ya da tek uzunlukta girdi icin Decode bos deger
+// dondurur. Sayi cozmede istege bagli isaret (+/-) ve 0x / 0b on eki
+// kabul edilir; gecersiz girdi 0 dondurur.
+
+extern fn rapidc_char_to_str(b: byte): string;
+
+private fn __hexDigit(d: int): string {
+    if (d < 10) {
+        return rapidc_char_to_str(byte(48 + d));
+    }
+    return rapidc_char_to_str(byte(87 + d));
+}
+
+private fn __hexVal(c: int): int {
+    if (c >= 48 && c <= 57) { return c - 48; }   // '0'..'9'
+    if (c >= 97 && c <= 102) { return c - 87; }  // 'a'..'f'
+    if (c >= 65 && c <= 70) { return c - 55; }   // 'A'..'F'
+    return -1;
+}
+
+// ---- hex::Encode::* ----
+
+fn Encode__String(s: string): string {
+    var out: string = "";
+    var i: int = 0;
+    while (i < len(s)) {
+        var b: int = s[i];
+        out = out + __hexDigit((b >> 4) & 15);
+        out = out + __hexDigit(b & 15);
+        i++;
+    }
+    return out;
+}
+
+fn Encode__Bytes(xs: list<byte>): string {
+    var out: string = "";
+    var i: int = 0;
+    while (i < len(xs)) {
+        var b: int = xs[i];
+        out = out + __hexDigit((b >> 4) & 15);
+        out = out + __hexDigit(b & 15);
+        i++;
+    }
+    return out;
+}
+
+// ---- hex::Check::* ----
+
+fn Check__IsValid(s: string): bool {
+    if (len(s) % 2 != 0) { return false; }
+    var i: int = 0;
+    while (i < len(s)) {
+        if (__hexVal(s[i]) < 0) { return false; }
+        i++;
+    }
+    return true;
+}
+
+// ---- hex::Decode::* ----
+
+fn Decode__String(s: string): string {
+    if (!hex::Check::IsValid(s)) { return ""; }
+    var out: string = "";
+    var i: int = 0;
+    while (i < len(s)) {
+        var b: int = (__hexVal(s[i]) << 4) | __hexVal(s[i + 1]);
+        out = out + rapidc_char_to_str(byte(b));
+        i = i + 2;
+    }
+    return out;
+}
+
+fn Decode__Bytes(s: string): list<byte> {
+    var out: list<byte> = [];
+    if (!hex::Check::IsValid(s)) { return out; }
+    var i: int = 0;
+    while (i < len(s)) {
+        var b: int = (__hexVal(s[i]) << 4) | __hexVal(s[i + 1]);
+        push(out, byte(b));
+        i = i + 2;
+    }
+    return out;
+}
+
+// ---- sayi bicimlendirme / cozme yardimcilari ----
+
+private fn __formatBase(n: int, width: int, base: int): string {
+    var neg: bool = false;
+    var mag: uint64 = uint64(0);
+    if (n < 0) {
+        neg = true;
+        mag = uint64(0 - (n + 1)) + uint64(1);
+    } else {
+        mag = uint64(n);
+    }
+    var out: string = "";
+    if (mag == uint64(0)) {
+        out = "0";
+    }
+    while (mag > uint64(0)) {
+        var d: int = int(mag % uint64(base));
+        out = __hexDigit(d) + out;
+        mag = mag / uint64(base);
+    }
+    while (len(out) < width) {
+        out = "0" + out;
+    }
+    if (neg) {
+        out = "-" + out;
+    }
+    return out;
+}
+
+private fn __parseBase(s: string, base: int): int {
+    var i: int = 0;
+    var neg: bool = false;
+    if (i < len(s) && (s[i] == 45 || s[i] == 43)) {
+        neg = s[i] == 45;
+        i++;
+    }
+    if (base == 16 && i + 1 < len(s) && s[i] == 48 && (s[i + 1] == 120 || s[i + 1] == 88)) {
+        i = i + 2;
+    }
+    if (base == 2 && i + 1 < len(s) && s[i] == 48 && (s[i + 1] == 98 || s[i + 1] == 66)) {
+        i = i + 2;
+    }
+    if (i >= len(s)) { return 0; }
+    var acc: int = 0;
+    while (i < len(s)) {
+        var d: int = __hexVal(s[i]);
+        if (d < 0 || d >= base) { return 0; }
+        acc = acc * base + d;
+        i++;
+    }
+    if (neg) { return 0 - acc; }
+    return acc;
+}
+
+// ---- hex::Int::* ----
+
+// Format(n, width): n'i hex'e cevirir; en az width hane olacak sekilde
+// basa '0' ekler. Negatif sayi "-" isaretiyle yazilir.
+fn Int__Format(n: int, width: int): string {
+    return __formatBase(n, width, 16);
+}
+
+// Parse(s): hex sayisini int'e cevirir. Basindaki isaret (+/-) ve
+// 0x / 0X on eki kabul edilir. Gecersiz girdi 0 dondurur.
+fn Int__Parse(s: string): int {
+    return __parseBase(s, 16);
+}
+
+// ---- hex::Bin::* ----
+
+// Format(n, width): n'i ikilik sayiya cevirir; en az width hane olacak
+// sekilde basa '0' ekler. Negatif sayi "-" isaretiyle yazilir.
+fn Bin__Format(n: int, width: int): string {
+    return __formatBase(n, width, 2);
+}
+
+// Parse(s): ikilik sayiyi int'e cevirir. Basindaki isaret (+/-) ve
+// 0b / 0B on eki kabul edilir. Gecersiz girdi 0 dondurur.
+fn Bin__Parse(s: string): int {
+    return __parseBase(s, 2);
+}

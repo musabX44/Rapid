@@ -15,6 +15,7 @@ SRC = src
 # arar (std/ ve runtime icin), bu yuzden OBJ'ye tasinmazlar.
 OBJ = build
 HDRS = $(wildcard $(SRC)/*.h)
+PSABI_FLAG = $(if $(shell printf 'int x;' | $(CC) -Wno-psabi -x c -c -o /dev/null - 2>/dev/null && echo y),-Wno-psabi)
 
 MUSL_CC ?= musl-gcc
 
@@ -95,15 +96,19 @@ rapidc: $(COMPILER_OBJS)
 # -fdata-sections) so that rapidc's final link, which passes --gc-sections,
 # can drop every rapidc_* helper the program never calls (and with them the
 # libc/libm imports only those helpers needed, e.g. pow/powf).
-runtime.o: $(SRC)/runtime.c
-	$(CC) $(OWN_CFLAGS) -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -O2 -ffunction-sections -fdata-sections -c -o runtime.o $(SRC)/runtime.c
+# Runtime is compiled for baseline x86-64 (no AVX/AVX-512). SIMD vec types lower
+# to SSE2 pairs and the binary also runs on CPUs without AVX. AVX2/FMA/AVX-512
+# code is only produced when the user asks for it (--release uses -march=native).
+# -Wno-psabi: GCC's psabi note about 32/64-byte vector ABI is expected here.
+runtime.o: $(SRC)/runtime.c Makefile
+	$(CC) $(OWN_CFLAGS) $(PSABI_FLAG) -O2 -ffunction-sections -fdata-sections -c -o runtime.o $(SRC)/runtime.c
 
 # Musl modu testi: run_tests.sh her derlemeye -target musl ekler (musl-gcc gerekir).
 test-musl: all
 	RAPIDC_TARGET=musl bash run_tests.sh
 
-runtime-musl.o: $(SRC)/runtime.c
-	$(MUSL_CC) $(OWN_CFLAGS) -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -O2 -ffunction-sections -fdata-sections -c -o runtime-musl.o $(SRC)/runtime.c
+runtime-musl.o: $(SRC)/runtime.c Makefile
+	$(MUSL_CC) $(OWN_CFLAGS) $(PSABI_FLAG) -O2 -ffunction-sections -fdata-sections -c -o runtime-musl.o $(SRC)/runtime.c
 
 # --freestanding: libc'siz runtime (raw syscall, kendi _start'i). Yalnizca
 # x86_64 Linux; -fno-tree-loop-distribute-patterns: GCC ddongu->memset/memcpy
@@ -113,27 +118,27 @@ runtime-musl.o: $(SRC)/runtime.c
 # donusturup sonsuz ozyineleme yapabilir. Varligi derleyiciye sorulur.
 FS_LOOP_FLAG = $(if $(shell printf 'int x;' | $(CC) -fno-tree-loop-distribute-patterns -x c -c -o /dev/null - 2>/dev/null && echo y),-fno-tree-loop-distribute-patterns)
 
-runtime-freestanding.o: $(SRC)/runtime_freestanding.c
-	$(CC) $(OWN_CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -fno-pic $(FS_LOOP_FLAG) -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -O2 -ffunction-sections -fdata-sections -c -o runtime-freestanding.o $(SRC)/runtime_freestanding.c
+runtime-freestanding.o: $(SRC)/runtime_freestanding.c Makefile
+	$(CC) $(OWN_CFLAGS) $(PSABI_FLAG) -ffreestanding -fno-builtin -fno-stack-protector -fno-pic $(FS_LOOP_FLAG) -O2 -ffunction-sections -fdata-sections -c -o runtime-freestanding.o $(SRC)/runtime_freestanding.c
 
 # --llvm icin runtime LLVM IR'i: -O0 (optnone kapali) uretilir; nihai
 # optimizasyon/satirlama programla birlestirilmis modulde clang -O2'de olur.
-runtime-llvm.ll: $(SRC)/runtime.c
-	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
+runtime-llvm.ll: $(SRC)/runtime.c Makefile
+	$(LLVM_CC) -O0 -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
 	sed -i "s/ captures(none)//g; s/f0x/0x/g" $@
 
-runtime-freestanding-llvm.ll: $(SRC)/runtime_freestanding.c
-	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -o $@ $(SRC)/runtime_freestanding.c
+runtime-freestanding-llvm.ll: $(SRC)/runtime_freestanding.c Makefile
+	$(LLVM_CC) -O0 -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -o $@ $(SRC)/runtime_freestanding.c
 
-runtime-musl-llvm.ll: $(SRC)/runtime.c
-	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
+runtime-musl-llvm.ll: $(SRC)/runtime.c Makefile
+	$(LLVM_CC) -O0 -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
 
 test-freestanding: all
 	RAPIDC_TARGET=freestanding bash run_tests.sh
 
 # runtime-baremetal-x86_64.o: --baremetal-x64 (x86_64 qemu pc). Host cc (x86_64) yeter.
-runtime-baremetal-x86_64.o: $(SRC)/runtime_baremetal_x64.c $(SRC)/runtime_freestanding.c $(SRC)/libc_baremetal.c $(SRC)/platform_baremetal_x86_64.h $(SRC)/irq_baremetal_x64.c
-	cc $(OWN_CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-tree-loop-distribute-patterns -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -O2 -ffunction-sections -fdata-sections -c -o runtime-baremetal-x86_64.o $(SRC)/runtime_baremetal_x64.c
+runtime-baremetal-x86_64.o: $(SRC)/runtime_baremetal_x64.c $(SRC)/runtime_freestanding.c $(SRC)/libc_baremetal.c $(SRC)/platform_baremetal_x86_64.h $(SRC)/irq_baremetal_x64.c Makefile
+	cc $(OWN_CFLAGS) $(PSABI_FLAG) -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-tree-loop-distribute-patterns -O2 -ffunction-sections -fdata-sections -c -o runtime-baremetal-x86_64.o $(SRC)/runtime_baremetal_x64.c
 
 test-baremetal-x64: all
 	RAPIDC_TARGET=baremetal-x64 bash run_tests.sh

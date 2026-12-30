@@ -24,4 +24,12 @@ fn main() {
     var empty: list<byte> = [];
     io::out(hash::Md5Bytes(empty));
     io::out(hash::Sha256Bytes(empty));
+
+    // CRC32
+    io::out(hash::Crc32("abc"));
+    io::out(hash::Crc32(""));
+    io::out(hash::Crc32("123456789"));
+    io::out(hash::Crc32Bytes(data));
+    io::out(hash::Crc32Bytes(empty));
+    io::out(hash::Crc32Value("123456789"));
 }

@@ -1,12 +1,16 @@
 module hash;
-// std/hash.rapid — kod özeti (hash) yardımcıları.
+// std/hash.rapid — kod ozeti (hash) ve CRC32 yardimcilari.
 //
 // Kullanim: use "std/hash.rapid";
 //   hash::Md5("abc")        -> "900150983cd24fb0d6963f7d28e17f72"
 //   hash::Sha256("abc")     -> "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-//   hash::Md5Bytes(data)    -> list<byte> girdisi için
+//   hash::Crc32("abc")      -> "352441c2"
+//   hash::Md5Bytes(data)    -> list<byte> girdisi icin
 //
-// Desteklenen algoritmalar: Md5, Sha1, Sha256, Sha512.
+// Desteklenen algoritmalar: Crc32, Md5, Sha1, Sha256, Sha512.
+// Crc32 cikti bicimi std::Conv::ToHex deger, 8 ile 8 haneli hex'tir.
+// Gerekiyorsa ayni sayidan std::Conv::ToBinary deger, 32 ile ikilik
+// gosterim de alinabilir.
 
 extern fn rapidc_hash_md5(s: string): string;
 extern fn rapidc_hash_md5_bytes(xs: list<byte>): string;
@@ -25,3 +29,45 @@ fn Sha256(s: string): string { return rapidc_hash_sha256(s); }
 fn Sha256Bytes(xs: list<byte>): string { return rapidc_hash_sha256_bytes(xs); }
 fn Sha512(s: string): string { return rapidc_hash_sha512(s); }
 fn Sha512Bytes(xs: list<byte>): string { return rapidc_hash_sha512_bytes(xs); }
+
+// ---- CRC32 (IEEE 802.3, zlib ile ayni: 0xEDB88320, baslangic/xorout 0xFFFFFFFF) ----
+
+private fn __crc32Byte(crc: uint32, b: int): uint32 {
+    var c: uint32 = crc ^ uint32(b);
+    var poly: uint32 = uint32(0xEDB88320);
+    var one: uint32 = uint32(1);
+    var zero: uint32 = uint32(0);
+    var k: int = 0;
+    while (k < 8) {
+        if ((c & one) != zero) {
+            c = (c >> 1) ^ poly;
+        } else {
+            c = c >> 1;
+        }
+        k++;
+    }
+    return c;
+}
+
+fn Crc32Value(s: string): int {
+    var crc: uint32 = uint32(0xFFFFFFFF);
+    var i: int = 0;
+    while (i < len(s)) {
+        crc = __crc32Byte(crc, s[i]);
+        i++;
+    }
+    return int(crc ^ uint32(0xFFFFFFFF));
+}
+
+fn Crc32ValueBytes(xs: list<byte>): int {
+    var crc: uint32 = uint32(0xFFFFFFFF);
+    var i: int = 0;
+    while (i < len(xs)) {
+        crc = __crc32Byte(crc, xs[i]);
+        i++;
+    }
+    return int(crc ^ uint32(0xFFFFFFFF));
+}
+
+fn Crc32(s: string): string { return std::Conv::ToHex(hash::Crc32Value(s), 8); }
+fn Crc32Bytes(xs: list<byte>): string { return std::Conv::ToHex(hash::Crc32ValueBytes(xs), 8); }

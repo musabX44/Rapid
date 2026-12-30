@@ -5,6 +5,22 @@ runtime*.o
 *.ll
 *.img
 a.out
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# arsivler & loglar
+*.zip
+*.log
+*.tmp
 
 # docs/meta
 API_CONVENTION
@@ -17,3 +33,11 @@ bench2/
 
 # turkish docs
 docs-tr/
+
+# editor & isletim sistemi
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

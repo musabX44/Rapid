@@ -476,41 +476,17 @@ int main(int argc, char **argv) {
         }
         const char *clang = getenv("RAPIDC_CLANG");
         if (!clang || !*clang) clang = "clang";
-        /* -march=native destegi varsa kullan, yoksa duz -O2 ile derle. */
-        int native_ok = 0;
-        {
-            char tsrc[PATH_MAX], tout[PATH_MAX];
-            if (make_tmp(tsrc, sizeof(tsrc), ".c") && make_tmp(tout, sizeof(tout), ".o")) {
-                FILE *tf = fopen(tsrc, "w");
-                if (tf) { fputs("int x;\n", tf); fclose(tf);
-                    Argv probe = {0};
-                    argv_push(&probe, clang);
-                    argv_push(&probe, "-march=native");
-                    argv_push(&probe, "-c");
-                    argv_push_path(&probe, tsrc);
-                    argv_push(&probe, "-o");
-                    argv_push_path(&probe, tout);
-                    long saved_err = plat_mute_stderr();
-                    if (run_argv(&probe) == 0) native_ok = 1;
-                    plat_unmute_stderr(saved_err);
-                    argv_free(&probe);
-                }
-                plat_unlink(tsrc); plat_unlink(tout);
-            }
-        }
-        int llvm_rc = 1;
-        if (command_exists_on_path(clang) || strchr(clang, '/') || strchr(clang, '\\')) {
-            Argv lc = {0};
-            argv_push(&lc, clang);
-            argv_push(&lc, g_release ? "-O3" : "-O2");
-            argv_push(&lc, "-mavx2");
-            argv_push(&lc, "-mfma");
-            argv_push(&lc, "-mavx2");
-            argv_push(&lc, "-mfma");
-            if (native_ok || g_release) argv_push(&lc, "-march=native");
-            if (g_release) {
-                if (lto_supported()) argv_push(&lc, "-flto=thin");
-                argv_push(&lc, "-fomit-frame-pointer");
+        int llvm_rc = 1;
+        if (command_exists_on_path(clang) || strchr(clang, '/') || strchr(clang, '\\')) {
+            Argv lc = {0};
+            argv_push(&lc, clang);
+            argv_push(&lc, g_release ? "-O3" : "-O2");
+            /* Varsayilan: baseline x86-64 (AVX/AVX-512 yok). AVX2/FMA/AVX-512
+               yalnizca --release (-march=native) ile istenirse uretilir. */
+            if (g_release) {
+                argv_push(&lc, "-march=native");
+                if (lto_supported()) argv_push(&lc, "-flto=thin");
+                argv_push(&lc, "-fomit-frame-pointer");
             }
             if (g_freestanding) {
                 argv_push(&lc, "-ffreestanding");

@@ -22,6 +22,7 @@ OWN_CFLAGS = $(CFLAGS) -Werror
 SRC = src
 OBJ = build
 HDRS = $(wildcard $(SRC)/*.h)
+PSABI_FLAG = $(if $(shell printf 'int x;' | $(CC) -Wno-psabi -x c -c -o /dev/null - 2>/dev/null && echo y),-Wno-psabi)
 
 LLVM_CC ?= clang
 LLVM_CC_OK = $(shell command -v $(LLVM_CC) >/dev/null 2>&1 && echo y)
@@ -80,11 +81,12 @@ rapidc.exe: $(COMPILER_OBJS)
 	$(CC) $(CFLAGS) -o rapidc.exe $(COMPILER_OBJS)
 
 # Programlara linklenen runtime. main.c bunu rapidc.exe'nin yaninda arar.
-runtime.o: $(SRC)/runtime.c
-	$(CC) $(OWN_CFLAGS) -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -O2 -ffunction-sections -fdata-sections -c -o runtime.o $(SRC)/runtime.c
+# Baseline x86-64, no AVX/AVX-512 unless the user opts in (--release).
+runtime.o: $(SRC)/runtime.c Makefile.win
+	$(CC) $(OWN_CFLAGS) $(PSABI_FLAG) -O2 -ffunction-sections -fdata-sections -c -o runtime.o $(SRC)/runtime.c
 
-runtime-llvm.ll: $(SRC)/runtime.c
-	$(LLVM_CC) -O0 -mavx2 -mfma -mavx512f -mavx512bw -mavx512cd -mavx512dq -mavx512vl -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
+runtime-llvm.ll: $(SRC)/runtime.c Makefile.win
+	$(LLVM_CC) -O0 -Xclang -disable-O0-optnone -S -emit-llvm -fno-addrsig -o $@ $(SRC)/runtime.c
 	sed -i "s/ captures(none)//g; s/f0x/0x/g" $@
 
 rapid: rapidc.exe

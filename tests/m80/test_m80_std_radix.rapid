@@ -1,0 +1,21 @@
+// M80: std::Conv hex/binary sayi destegi.
+fn main() {
+    io::out(std::Conv::ToHex(255));
+    io::out(std::Conv::ToHex(255, 4));
+    io::out(std::Conv::ToHex(-255, 2));
+    io::out(std::Conv::ToBinary(5));
+    io::out(std::Conv::ToBinary(5, 8));
+    io::out(std::Conv::ToBinary(-6, 4));
+    io::out(std::Conv::FromHex("ff"));
+    io::out(std::Conv::FromHex("1F"));
+    io::out(std::Conv::FromHex("-0x10"));
+    io::out(std::Conv::FromHex("zz"));
+    io::out(std::Conv::FromHex(""));
+    io::out(std::Conv::FromBinary("1011"));
+    io::out(std::Conv::FromBinary("0b101"));
+    io::out(std::Conv::FromBinary("-0B11"));
+    io::out(std::Conv::FromBinary("102"));
+    io::out(toHex(255, 4));
+    io::out(fromBinary("1011"));
+    return;
+}

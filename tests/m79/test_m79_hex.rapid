@@ -1,0 +1,53 @@
+// M79: std/hex — hex kodlama/cozme.
+use "std/hex.rapid";
+
+fn main() {
+    io::out(hex::Encode::String("Hi"));
+    io::out(hex::Encode::String(""));
+    io::out(hex::Encode::String("abc"));
+    io::out(hex::Decode::String("4869"));
+    io::out(hex::Decode::String("616263"));
+    io::out(hex::Decode::String("4A4b"));
+
+    var data: list<byte> = [];
+    push(data, 0);
+    push(data, 15);
+    push(data, 16);
+    push(data, 255);
+    io::out(hex::Encode::Bytes(data));
+    var back: list<byte> = hex::Decode::Bytes("000f10ff");
+    io::out(len(back));
+    io::out(int(back[0]));
+    io::out(int(back[1]));
+    io::out(int(back[2]));
+    io::out(int(back[3]));
+
+    io::out(hex::Check::IsValid("00ff"));
+    io::out(hex::Check::IsValid("00FF"));
+    io::out(hex::Check::IsValid("0g"));
+    io::out(hex::Check::IsValid("abc"));
+    io::out(hex::Decode::String("zz"));
+    io::out(len(hex::Decode::Bytes("abc")));
+
+    io::out(hex::Int::Format(255, 4));
+    io::out(hex::Int::Format(0, 1));
+    io::out(hex::Int::Format(48879, 2));
+    io::out(hex::Int::Format(-255, 2));
+
+    io::out(hex::Int::Parse("ff"));
+    io::out(hex::Int::Parse("1F"));
+    io::out(hex::Int::Parse("-0x10"));
+    io::out(hex::Int::Parse("+2a"));
+    io::out(hex::Int::Parse("zz"));
+    io::out(hex::Int::Parse(""));
+
+    io::out(hex::Bin::Format(5, 8));
+    io::out(hex::Bin::Format(0, 1));
+    io::out(hex::Bin::Format(-6, 4));
+    io::out(hex::Bin::Parse("1011"));
+    io::out(hex::Bin::Parse("0b101"));
+    io::out(hex::Bin::Parse("-0B11"));
+    io::out(hex::Bin::Parse("102"));
+    io::out(hex::Bin::Parse(""));
+    return;
+}
